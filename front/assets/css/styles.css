@@ -6090,7 +6090,7 @@ a.btn.btn-secondary {
   }
 }
 @media (max-width: 720px){
-  .page-agent-card{
+  .page-agent-card:not(.page-hero-box > .page-agent-card){
     display:none !important;
   }
   .month-hero-compact{
