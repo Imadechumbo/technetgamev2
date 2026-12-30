@@ -281,6 +281,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     `).join('');
   }
 
+  function displayCoverCredit(game, cover) {
+    const credit = cover.credit || "Material de divulgação";
+    const duplicate = ' | 画面は開発中のものです。 (Imagem de uma versão em desenvolvimento.)';
+    if (game.title === 'Pokémon Pokopia' && cover.source === 'publisher-press' &&
+        cover.sourceUrl === 'https://prtimes.jp/main/html/rd/p/000000842.000026665.html' &&
+        cover.requiredCaption === '画面は開発中のものです。 / Imagem de uma versão em desenvolvimento.' &&
+        credit.endsWith(duplicate)) return credit.slice(0, -duplicate.length);
+    return credit;
+  }
+
   async function renderMedia(game, context) {
     const link = detailsUrl(game, context);
     const cover = await mediaImage(game);
@@ -296,7 +306,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <span class="game-2026-media-badge">Abrir detalhes ↗</span>
       </a>
-      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"Material de divulgação")}</a>${cover.requiredCaption ? ' · '+escapeHtml(cover.requiredCaption) : ''}</small>` : ''}
+      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayCoverCredit(game, cover))}</a>${cover.requiredCaption ? ' · '+escapeHtml(cover.requiredCaption) : ''}</small>` : ''}
     `;
   }
 
