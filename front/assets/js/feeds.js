@@ -323,6 +323,8 @@ window.TechNetGameFeeds = {
             categoryLabel: item.categoryLabel || item.category || 'Geral',
             publishedAt: item.publishedAt || item.date || item.pubDate || '',
             image: this.isValidImage(item.image) ? item.image : '',
+            imageCredit: typeof item.imageCredit === 'string' ? item.imageCredit : '',
+            imageLicenseUrl: typeof item.imageLicenseUrl === 'string' ? item.imageLicenseUrl : '',
             priority: item.priority || 'latest',
             relevanceScore: item.relevanceScore || 0,
             sourceQualityScore: item.sourceQualityScore || 0,
@@ -416,6 +418,13 @@ window.TechNetGameFeeds = {
         return `<img class="${className}" src="${escape(item.image)}" alt="${safeAlt}" loading="lazy" data-editorial-image>`;
     },
 
+    imageCreditNote(item) {
+        if (!item.image || !item.imageCredit) return '';
+        const safe = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const license = ['https://creativecommons.org/licenses/by-sa/4.0/', 'https://creativecommons.org/licenses/by/4.0/'].includes(item.imageLicenseUrl) ? ` · <a href="${item.imageLicenseUrl}" rel="license noopener">Licença</a>` : '';
+        return `<small class="feed-image-credit" style="display:block;line-height:1.4">Imagem: ${safe(item.imageCredit)}${license} · detalhes na matéria.</small>`;
+    },
+
     imageMissingNote() {
         return '<p class="feed-status">Imagem não verificada</p>';
     },
@@ -426,6 +435,7 @@ window.TechNetGameFeeds = {
         const body = card?.querySelector('.news-card-body-unified, .featured-smart-body');
         if (!link || !body) return;
         link.remove();
+        body.querySelector('.feed-image-credit')?.remove();
         const note = document.createElement('p');
         note.className = 'feed-status';
         note.textContent = 'Imagem não verificada';
@@ -446,7 +456,7 @@ window.TechNetGameFeeds = {
       <article class="news-card-unified">
         ${media ? `<a class="news-card-media-unified" href="${item.url}" target="_blank" rel="noopener">${media}</a>` : ''}
         <div class="news-card-body-unified">
-          ${media ? '' : this.imageMissingNote()}
+          ${media ? this.imageCreditNote(item) : this.imageMissingNote()}
           <div class="news-card-chip-row">
             <span class="news-card-chip">${item.source || 'Fonte aberta'}</span>
             <span class="news-card-chip">${item.priority === 'hero' ? 'Destaque' : item.priority === 'highlight' ? 'Em alta' : item.categoryLabel || item.category || 'Geral'}</span>
@@ -526,7 +536,7 @@ window.TechNetGameFeeds = {
       <article class="featured-smart-card"${media ? '' : ' style="grid-template-columns:minmax(0, 1fr)"'}>
         ${media ? `<a class="featured-smart-media" href="${item.url}" target="_blank" rel="noopener">${media}</a>` : ''}
         <div class="featured-smart-body">
-          ${media ? '' : this.imageMissingNote()}
+          ${media ? this.imageCreditNote(item) : this.imageMissingNote()}
           <span class="featured-smart-badge">${this.isHistorical(item) ? 'Acervo histórico' : item.priority === 'hero' ? 'Destaque principal' : (item.source || 'Destaque')}</span>
           <h3><a href="${item.url}" target="_blank" rel="noopener">${item.title}</a></h3>
           <p>${item.summary || 'Leia a matéria completa na fonte.'}</p>
