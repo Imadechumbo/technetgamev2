@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const categoryAgentMap = {
     '/tecnologia': 'tech',
     '/games': 'games',
+    '/indies': 'games',
     '/empresas': 'market',
     '/sony': 'games',
     '/nintendo': 'games',
@@ -211,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         data-agent-sprite="${key}"
         data-agent-state="${state}"
         data-agent-effect="${spriteState.effect || state}"
-        style="--sprite-sheet:url('${agent.sheet}');--sprite-fallback:url('${agent.fallback}');--sprite-row:${spriteState.row};--sprite-start-col:${startCol};--sprite-end-col:${endCol};--sprite-frames:${frameCount};--sprite-fps:${spriteState.fps || AGENT_SPRITE_MANIFEST.frame.fps};--sprite-frame-w:${AGENT_SPRITE_MANIFEST.frame.width}px;--sprite-frame-h:${AGENT_SPRITE_MANIFEST.frame.height}px;--sprite-sheet-w:${AGENT_SPRITE_MANIFEST.frame.width * AGENT_SPRITE_MANIFEST.frame.cols}px;--sprite-sheet-h:${AGENT_SPRITE_MANIFEST.frame.height * AGENT_SPRITE_MANIFEST.frame.rows}px;">
+        style="--sprite-sheet:url('${agent.sheet}');--sprite-fallback:url('${agent.fallback}');--sprite-row:${spriteState.row};--sprite-start-col:${startCol};--sprite-end-col:${endCol};--sprite-frames:${frameCount};--sprite-fps:${spriteState.fps || AGENT_SPRITE_MANIFEST.frame.fps};--sprite-cols:${AGENT_SPRITE_MANIFEST.frame.cols};--sprite-rows:${AGENT_SPRITE_MANIFEST.frame.rows};">
         <span class="agent-sprite__sheet"></span>
         <span class="sr-only">${alt}</span>
       </span>`;
@@ -271,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
       node.addEventListener('focusin', () => setSpriteState(node, key, 'hover'));
       node.addEventListener('focusout', () => setSpriteState(node, key, node.dataset.agentState || baseState));
       node.addEventListener('click', () => {
+        if (node.matches('.page-hero-box > .page-agent-card')) return;
         applyAgentState(key, 'thinking', 'interaction', 1200);
         window.setTimeout(() => applyAgentState(key, 'success', 'interaction-success', 1600), 500);
       });
@@ -623,8 +625,8 @@ document.addEventListener('DOMContentLoaded', () => {
     card.setAttribute('data-agent-state', state);
     card.setAttribute('data-agent-motion', motion);
     card.setAttribute('data-agent-hover-state', behavior.hover || 'hover');
-    card.setAttribute('aria-label', `${agent.name} ativo nesta editoria`);
-    card.setAttribute('title', agent.name);
+    card.setAttribute('aria-hidden', 'true');
+    card.setAttribute('title', `Avatar editorial: ${agent.name}`);
     card.innerHTML = `
       <div class="page-agent-card__orb" aria-hidden="true">
         <span class="agent-energy agent-energy--outer"></span>
@@ -807,7 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const href = (link.getAttribute('href') || '').toLowerCase();
         let key = null;
         if (href.includes('tecnologia')) key = 'tech';
-        else if (href.includes('games') || href.includes('sony') || href.includes('nintendo') || href.includes('microsoft') || href.includes('valve') || href.includes('steam')) key = 'games';
+        else if (href.includes('games') || href.includes('indies') || href.includes('sony') || href.includes('nintendo') || href.includes('microsoft') || href.includes('valve') || href.includes('steam')) key = 'games';
         else if (href.includes('empresas')) key = 'market';
         else if (href.includes('hardware')) key = 'hardware';
         else if (href.includes('ia-dados') || href.includes('ia')) key = 'ai';
