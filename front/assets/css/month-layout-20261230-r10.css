@@ -1,0 +1,15 @@
+/* Month only: restore the populated highlight and fit visible cards to the grid. */
+#destaque-mes + #todas-categorias {
+  display: block !important;
+}
+#melhores-do-mes .page-news-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+#melhores-do-mes .news-card-unified {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The source selects a period highlight, not a verified popularity ranking. */
+#todas-categorias .featured-smart-badge {
+  display: none;
+}

@@ -1,0 +1,19 @@
+/* Home only: available feeds occupy the full panel; empty sources don't reserve columns. */
+#ultimas-noticias .feed-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+#ultimas-noticias .feed-panel {
+  min-width: 0;
+}
+#ultimas-noticias .feed-list.news-wall-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  padding: 0 18px 18px;
+}
+#ultimas-noticias .feed-list:empty {
+  display: none;
+}
+#ultimas-noticias .news-card-unified {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
