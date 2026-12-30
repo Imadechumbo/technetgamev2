@@ -1,0 +1,8 @@
+/* Narrow editorial press assets only; no global navigation/search changes. */
+.indie-press-figure { margin: 1.2rem 0 1.5rem; max-width:100%; border:1px solid var(--border); border-radius:.85rem; overflow:hidden; background:var(--panel); }
+.indie-press-figure picture { display:block; }
+.indie-press-figure img { display:block; width:100%; height:auto; }
+.indie-press-figure figcaption, .indie-press-card figcaption { padding:.65rem .8rem; font-size:.78rem; line-height:1.45; color:var(--text); opacity:.85; overflow-wrap:anywhere; }
+.indie-press-figure figcaption a { text-decoration:underline; color:var(--accent); }
+.indie-press-card { margin:0; border-bottom:1px solid var(--border); background:var(--panel-2); }
+.indie-press-card img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; }
