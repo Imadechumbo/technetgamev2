@@ -49,56 +49,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   ];
 
-  const LOCAL_REAL_COVERS = {
-    'Control: Resonant': 'assets/img/game-control.png',
-    'Marvel’s Wolverine': 'assets/img/game-wolverine.png',
-    "Marvel's Wolverine": 'assets/img/game-wolverine.png',
-    'Saros': 'assets/img/game-saros.png',
-    'Resident Evil Requiem': 'assets/img/game-requiem-real.png',
-    'Grand Theft Auto VI': 'assets/img/game-gta6-real.jpg',
-    'Crimson Desert': 'assets/img/game-crimson-real.jpg',
-    'Pragmata': 'assets/img/game-pragmata-real.png',
-    'Duskbloods': 'assets/img/game-duskbloods.png',
-    'Pokémon Pokopia': 'assets/img/game-pokopia.jpg',
-    'Pokemon Pokopia': 'assets/img/game-pokopia.jpg',
-    'Assassin’s Creed Codename Hexe': 'assets/img/game-cover-assassin-s-creed-codename-hexe.png'
-  };
-
-  const TRUSTED_API_COVER_SOURCES = new Set(['rawg', 'steamgriddb', 'igdb']);
-
-  function isRemoteHttpUrl(value = '') {
-    try {
-      const url = new URL(String(value));
-      return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }
-
-  function isAllowedLocalRealCover(value = '') {
-    return /^assets\/img\/.+\.(?:png|jpe?g|webp)$/i.test(String(value || '').trim());
-  }
-
-  function getLocalRealCover(title = '') {
-    if (!title) return null;
-
-    const localRealCover =
-      LOCAL_REAL_COVERS[title] ||
-      LOCAL_REAL_COVERS[title.replace(/’/g, "'")] ||
-      LOCAL_REAL_COVERS[title.replace(/'/g, '’')] ||
-      null;
-
-    return isAllowedLocalRealCover(localRealCover) ? localRealCover : null;
-  }
-
-  function apiCoverImage(data) {
-    return data?.selected?.image || data?.image || data?.cover || '';
-  }
-
-  function apiCoverSource(data) {
-    return data?.selected?.source || data?.source || '';
-  }
-
   function escapeHtml(value = '') {
     return String(value)
       .replaceAll('&', '&amp;')
@@ -140,27 +90,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `${base}${normalizedPath}`;
   }
 
-  function isValidApiCoverPayload(data) {
-    const image = apiCoverImage(data);
-    const source = apiCoverSource(data);
-
-    return (
-      data?.ok === true &&
-      Boolean(data?.selected) &&
-      (data.selected.titleMatch === true || data.selected.aliasMatch === true) &&
-      Boolean(image) &&
-      TRUSTED_API_COVER_SOURCES.has(String(source).toLowerCase()) &&
-      isRemoteHttpUrl(image)
-    );
-  }
-
-  function rawgCreditUrl(value) {
-    try {
-      const u = new URL(value);
-      return u.origin === 'https://rawg.io' && !u.username && !u.password && /^\/games\/[a-z0-9-]+$/.test(u.pathname) && !u.search && !u.hash ? u.href : '';
-    } catch (_) { return ''; }
-  }
-
   const APPROVED_PRESS = Object.freeze({
   "Ace Combat 8: Wings of Theve": {
     "image": "/assets/img/ace-combat-8-wings-of-theve.webp",
@@ -189,157 +118,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     "assetSha256": "faa67e8c50405c481f03c040632111f18fe8dbd6600a54ca40148ab03cc9059a",
     "sourceSha256": "bf59ff92822c14e4e8b072b4c6a495156a96a73fc1c5c5857400c25ac9697f8c",
     "credit": "Halo: Campaign Evolved | Divulgação: Halo Studios / Xbox Game Studios (Microsoft)"
-  }
-});
-  const EDITORIAL_ILLUSTRATIONS = Object.freeze({
-  "Final Fantasy VII Remake – Parte 3": {
-    "image": "/assets/img/editorial-games/game-editorial-ffvii-parte-3.webp",
-    "url": "https://www.square-enix-games.com/en_US/news/final-fantasy-vii-25th-celebration",
-    "assetSha256": "2519c2de3069058ecee538f9250b67e29bb28f8d394ad95d9a091304ff311111",
-    "sourceSha256": "9324e75ead2d49b996cc21ee2cd7fbda79f0ac9658bee2282bf9872570445315",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Final Fantasy VII Remake – Parte 3 — Trilogia confirmada; símbolo geométrico dos três capítulos, sem sugerir título ou imagem oficial."
   },
-  "Nioh 3": {
-    "image": "/assets/img/editorial-games/game-editorial-nioh-3.webp",
-    "url": "https://www.teamninja-studio.com/nioh3/us/system/",
-    "assetSha256": "b84303524932b82d62465d42f9e4a9581ec1c8d4bbe2e754b778239b71a7c040",
-    "sourceSha256": "955e8e46e4182aa19132313e9c232f936cf4962f07f7ae36cf5b110bb62bb252",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Nioh 3 — Dois estilos de combate: samurai e ninja; oposição de formas e movimentos, não personagem."
+  "Marvel’s Wolverine": {
+    "image": "/assets/img/game-real-wolverine-sie.webp",
+    "url": "https://sonyinteractive.com/en/news/asset-library/",
+    "assetSha256": "0f4dc1ce748a2f5a6a67810821dcdf69b83a1f49cb4aab71e8b0fb9822edcf96",
+    "sourceSha256": "c8644030acffab2beb7c59f52f6229b83e9e5d6c687de993fa3255890782b6a7",
+    "credit": "Divulgação oficial: Sony Interactive Entertainment  / Insomniac Games / Marvel"
   },
-  "Dragon Quest VII: Reimagined": {
-    "image": "/assets/img/editorial-games/game-editorial-dragon-quest-vii.webp",
-    "url": "https://www.dragonquest.com/dragon-quest-vii-reimagined/en-us/",
-    "assetSha256": "471f896e2695621df1583310f2d30d8ae11e61f6896a6b2c5a48f51a391e09ea",
-    "sourceSha256": "a1f59d56992580b066355aab1e21a01b7fd524da93e7ad90b07c07ae4d2cc1d1",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Dragon Quest VII: Reimagined — Aventura entre passado e presente, ilhas e visual diorama; mapa abstrato de ilhas fictícias."
+  "Saros": {
+    "image": "/assets/img/game-real-saros-sie.webp",
+    "url": "https://sonyinteractive.com/en/news/asset-library/",
+    "assetSha256": "d450bccf4396991e84f4b3eea88508ad282efa10f7d47effbce893462aa353e9",
+    "sourceSha256": "3cf8782f3105f950cb0db65e88695a27b2ccdb0dbbdbfaf4abf6fa254982b34b",
+    "credit": "Divulgação oficial: Sony Interactive Entertainment  / Housemarque"
   },
   "Marvel Tokon: Fighting Souls": {
-    "image": "/assets/img/editorial-games/game-editorial-marvel-tokon.webp",
-    "url": "https://www.playstation.com/en-us/games/marvel-tokon-fighting-souls/",
-    "assetSha256": "f05ee24e4dd2dbb81a184fa2d7182e62cdb428cd3334372c3519d24ff93ebf1c",
-    "sourceSha256": "bcf8135498cdeb0f05d7d7cb4a575a78da7eefead81fbeec12c1f177de6f4067",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Marvel Tokon: Fighting Souls — Luta em equipes 4v4; oito discos geométricos, sem personagens ou marcas oficiais."
+    "image": "/assets/img/marvel-tokon-fighting-souls.webp",
+    "url": "https://sonyinteractive.com/en/news/asset-library/",
+    "assetSha256": "aef69122a9c13d393e2847bb6aa3b97dfa5e6ebf314840630a78d10ad4926de0",
+    "sourceSha256": "56f253f62b3cebd9ee5c25ba8a2183c4deb0780a7b981d4ac021b43c2be4b9b7",
+    "credit": "©2026 MARVEL / divulgação Sony Interactive Entertainment"
   },
-  "Phantom Blade Zero": {
-    "image": "/assets/img/editorial-games/game-editorial-phantom-blade-zero.webp",
-    "url": "https://www.playstation.com/pt-br/games/phantom-blade-zero/",
-    "assetSha256": "f3aa0f63896354fe91e64ad2589dc5ce0a4cfa14f2481e10759a71af2ae7397f",
-    "sourceSha256": "636b94c287bc21a328564f3603ad8f29fd1cf5c98222a5c5ded74c8b0a6bccd9",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Phantom Blade Zero — Estética kungfupunk descrita pelo desenvolvedor; engrenagens e movimento abstrato."
-  },
-  "007: First Light": {
-    "image": "/assets/img/editorial-games/game-editorial-007-first-light.webp",
-    "url": "https://ioi.dk/007firstlightgame/news/2025/007-first-light-%E5%85%AC%E5%B8%83",
-    "assetSha256": "02247172773f6d08e38d6353e532ca418f44ba82d0614750b8fb3d3e7caa173e",
-    "sourceSha256": "b4fcf4884a85c48821868d9dde363c51046115a6fe0fd67bd5e761125ea15067",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de 007: First Light — História de origem do jovem James Bond; abstrato de documentos e navegação, sem logotipo ou arma."
-  },
-  "Diablo IV: Senhor do Ódio": {
-    "image": "/assets/img/editorial-games/game-editorial-diablo-iv-senhor-do-odio.webp",
-    "url": "https://diablo4.blizzard.com/pt-br/lord-of-hatred",
-    "assetSha256": "68f294f03816d8d7af8e2b8db67a2dabf43ade049d9d32e1d7a2c618e3841d2a",
-    "sourceSha256": "160156b91b8d326432065b5c641d3b802f947366d0e3e67e36a5289600b4503f",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Diablo IV: Senhor do Ódio — Expansão com Skovos e Mefisto; arco e abstração cromática, sem iconografia ou personagem copiado."
-  },
-  "Assetto Corsa EVO": {
-    "image": "/assets/img/editorial-games/game-editorial-assetto-corsa-evo.webp",
-    "url": "https://assettocorsa.gg/assetto-corsa-evo/",
-    "assetSha256": "1c083ba1ad0ae1cc99587057de3ed6e4b1c8b6491973c133407259b1bb5977d0",
-    "sourceSha256": "ff7c6956688358639321cb7290d499b0c89b348f08a1e9d45678cccdbeaa652b",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Assetto Corsa EVO — Simulação automobilística e comportamento veicular; circuito imaginário não atribuído ao jogo."
-  },
-  "Forza Horizon 6": {
-    "image": "/assets/img/editorial-games/game-editorial-forza-horizon-6.webp",
-    "url": "https://support.forza.net/hc/en-us/articles/48409181275539-Forza-Horizon-6-FAQ",
-    "assetSha256": "ad4afd2313207d46131d54a7604e63a69417829bed2af9edb9edd644a3da6180",
-    "sourceSha256": "2efda07656a50300ad0be18beec218e3076714431c385b4e96801053ee8c591a",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Forza Horizon 6 — Japão e mundo aberto automobilístico; paisagem geométrica imaginária, sem veículo ou screenshot copiado."
-  },
-  "Tomb Raider Legacy of Atlantis": {
-    "image": "/assets/img/editorial-games/game-editorial-tomb-raider-legacy.webp",
-    "url": "https://www.tombraider.com/products/games/tomb-raider-legacy-of-atlantis",
-    "assetSha256": "c1cf2fcee3c4b699160c653a1029145a8b0682e395e11fdd46be3ace486b2de2",
-    "sourceSha256": "6256f0f65387b9754621315c72c92361f698356c152705b9c051152127a736a7",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Tomb Raider Legacy of Atlantis — Reimaginação de 1996, exploração de ruínas em diferentes regiões; ruínas abstratas inventadas, não local do jogo."
-  },
-  "Marvel 1943: A Ascensão da Hydra": {
-    "image": "/assets/img/editorial-games/game-editorial-marvel-1943.webp",
-    "url": "https://skydance.com/news/skydance-new-media-and-marvel-entertainment-announce-upcoming-game-at-d23-expo-2022/",
-    "assetSha256": "25d7f1317283f12ec55207ecd22d2942b3de555f7e3388d3f8ee20840bcb8124",
-    "sourceSha256": "25c6d955db89b25961fd10d10a77b1b8cc7762f01e53515bf7098dd462449e9b",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Marvel 1943: A Ascensão da Hydra — Aventura narrativa na Segunda Guerra, quatro heróis e dois mundos; mapa geométrico fictício, sem personagens ou símbolos de grupo."
-  },
-  "High On Life 2": {
-    "image": "/assets/img/editorial-games/game-editorial-high-on-life-2.webp",
-    "url": "https://squanchgames.com/high-on-life-2/",
-    "assetSha256": "d735bba92535035e644c46ac768240e7fdc5434ae326c16adfd1dc61ae4600f9",
-    "sourceSha256": "1e4909d918b49cf3d7c2adb68821b82c024c0cfeefb17f525aed0de1df2f6e5a",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de High On Life 2 — Armas alienígenas falantes e skate; balões de fala e movimento cósmico abstratos, não arma ou personagem oficial."
-  },
-  "Highguard": {
-    "image": "/assets/img/editorial-games/game-editorial-highguard.webp",
-    "url": "https://store.playstation.com/en-us/concept/10012011/",
-    "assetSha256": "9d5aa4adb29f443b615aed82111852bf78609149e63e416a244420e15f81fa64",
-    "sourceSha256": "afdf74cec9032ae8b3d2396b401b38fadba2518911cf20da2ef66a2b4620766b",
-    "credit": "Ilustração editorial própria · TechNetGame",
-    "alt": "Ilustração editorial de Highguard — Conceito histórico anunciado: disputa territorial e Shieldbreaker; portais e bases abstratos. Não implica serviço ativo."
+  "Nioh 3": {
+    "image": "/assets/img/nioh-3-press.webp",
+    "url": "https://koei-tecmo-europe-pressroom.prezly.com/koei-tecmo-europe-kicks-off-the-10th-anniversary-celebrations-of-the-nioh-franchise",
+    "assetSha256": "9a68a80b9438637bf6e6cea46935935f309964cff78fe5246afc10d04f62a63b",
+    "sourceSha256": "63bc47e9ab1a71deba3c03fa894e0aa7143c28b33e08734ee0b5e792c204115e",
+    "credit": "© Koei Tecmo Games / Team NINJA — divulgação"
   }
 });
   let coverInventoryPromise;
-  async function resolveApiCover(game) {
-    try {
-      coverInventoryPromise ||= fetch(apiUrl('/api/games/covers')).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
-      const inventory = await coverInventoryPromise;
-      const data = Array.isArray(inventory?.items) ? inventory.items.find(x=>x.selected?.title===game.title) : null;
-      const press=data?.selected;
-      const expectedPress=Object.hasOwn(APPROVED_PRESS,game.title)?APPROVED_PRESS[game.title]:null;
-      if(press?.source==='publisher-press' && press.title===game.title && press.titleMatch===true && expectedPress && Object.entries(expectedPress).every(([k,v])=>press[k]===v)) return {image:press.image,source:press.source,sourceUrl:press.url,credit:press.credit};
-
-
-      const expectedEditorial = Object.hasOwn(EDITORIAL_ILLUSTRATIONS, game.title) ? EDITORIAL_ILLUSTRATIONS[game.title] : null;
-      if (press?.source === 'editorial-original' && press.title === game.title && press.titleMatch === true && expectedEditorial && ['image', 'url', 'assetSha256', 'sourceSha256', 'credit'].every(k => press[k] === expectedEditorial[k])) {
-        return { ...expectedEditorial, sourceUrl: expectedEditorial.url, source: 'editorial-illustration' };
-      }
-      if (!isValidApiCoverPayload(data)) {
-        return null;
-      }
-
-      const source = String(apiCoverSource(data)).toLowerCase();
-      const sourceUrl = source === 'rawg' ? rawgCreditUrl(data.selected?.url) : '';
-      if (source === 'rawg' && !sourceUrl) return null;
-      return { image: apiCoverImage(data), source, sourceUrl };
-    } catch (error) {
-      console.warn('[games-2026] Failed to load API cover for', game.title, error?.message || error);
-      return null;
-    }
-  }
-
   async function mediaImage(game) {
-    const localRealCover = getLocalRealCover(game.title);
-    if (localRealCover) {
-      return { image: localRealCover, source: 'local-real' };
-    }
-
+    const approved = Object.hasOwn(APPROVED_PRESS, game.title) ? APPROVED_PRESS[game.title] : null;
+    if (!approved) return null; // No authentic, editorially eligible candidate approved yet.
     if (window.RUNTIME_CONFIG?.GAME_COVERS_API_AVAILABLE === true) {
-      const apiCover = await resolveApiCover(game);
-      if (apiCover?.image) return apiCover;
+      try {
+        coverInventoryPromise ||= fetch(apiUrl('/api/games/covers')).then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); });
+        const inv = await coverInventoryPromise;
+        const row = Array.isArray(inv?.items) ? inv.items.find(x => x.selected?.title === game.title)?.selected : null;
+        if (row?.source === 'publisher-press' && row.titleMatch === true && Object.entries(approved).every(([k,v]) => row[k] === v)) {
+          return {image: row.image, source: row.source, sourceUrl: row.url, credit: row.credit};
+        }
+      } catch (_) { /* The same verified local asset remains available. */ }
     }
-    const press = Object.hasOwn(APPROVED_PRESS, game.title) ? APPROVED_PRESS[game.title] : null;
-    if (press) return { image: press.image, source: 'publisher-press', sourceUrl: press.url, credit: press.credit };
-    const illustration = Object.hasOwn(EDITORIAL_ILLUSTRATIONS, game.title) ? EDITORIAL_ILLUSTRATIONS[game.title] : null;
-    return illustration ? { ...illustration, sourceUrl: illustration.url, source: 'editorial-illustration' } : null;
+    return {image:approved.image,source:'publisher-press',sourceUrl:approved.url,credit:approved.credit};
   }
 
   function skeletonCard(game) {
@@ -424,9 +247,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!cover?.image) {
       return `
-        <div class="game-2026-media-link game-2026-cover-wrap cover-missing" aria-label="Capa oficial indisponível para ${escapeHtml(game.title)}">
+        <div class="game-2026-media-link game-2026-cover-wrap cover-missing" aria-label="Imagem autêntica com uso editorial pendente para ${escapeHtml(game.title)}">
           <div class="game-2026-cover-missing">
-            <span>Aguardando capa oficial</span>
+            <span>Imagem real: direitos em validação</span>
           </div>
           <div class="game-2026-cover-overlay">
             <span class="game-2026-rank">#${game.rank}</span>
@@ -443,9 +266,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <span class="game-2026-rank">#${game.rank}</span>
           <span class="game-2026-tag">Especial 2026</span>
         </div>
-        <span class="game-2026-media-badge">${cover.source === 'editorial-illustration' ? 'Ilustração editorial' : 'Abrir detalhes ↗'}</span>
+        <span class="game-2026-media-badge">Abrir detalhes ↗</span>
       </a>
-      ${cover.source === 'editorial-illustration' ? `<small class="game-2026-cover-credit">Ilustração editorial própria · TechNetGame; não é capa oficial nem gameplay. <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">Fonte do conceito</a></small>` : cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"RAWG")}</a></small>` : ''}
+      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"Material de divulgação")}</a></small>` : ''}
     `;
   }
 
@@ -461,7 +284,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="game-2026-portal-main">
           <div class="game-2026-media-link game-2026-cover-wrap cover-missing">
             <div class="game-2026-cover-missing">
-              <span>Aguardando capa oficial</span>
+              <span>Imagem real: direitos em validação</span>
             </div>
             <div class="game-2026-cover-overlay">
               <span class="game-2026-rank">#${escapeHtml(game.rank || '0')}</span>

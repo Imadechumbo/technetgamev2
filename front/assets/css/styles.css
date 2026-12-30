@@ -2491,7 +2491,7 @@ body.nav-open {
 
 .game-2026-portal-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, .9fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem;
   border-radius: 28px;
@@ -2502,17 +2502,54 @@ body.nav-open {
 
 .game-2026-portal-main {
   display: grid;
-  grid-template-columns: minmax(320px, 40%) minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  grid-template-areas: "media copy";
+  gap: .5rem 1rem;
   align-items: start;
   min-width: 0;
 }
 
+/* Credits belong beneath the cover, never in the information column. */
+.game-2026-portal-main:has(> .game-2026-cover-credit) {
+  grid-template-areas: "media copy" "credit copy";
+  grid-template-rows: auto 1fr;
+}
+.game-2026-portal-main > .game-2026-cover-wrap { grid-area: media; }
+.game-2026-portal-main > .game-2026-portal-copy { grid-area: copy; }
+.game-2026-portal-main > .game-2026-cover-credit {
+  grid-area: credit;
+  color: #b8cec4;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.game-2026-portal-main:has(> .cover-missing) {
+  grid-template-columns: minmax(0, 22%) minmax(0, 1fr);
+}
+.game-2026-portal-main > .cover-missing {
+  display: grid;
+  align-content: center;
+  gap: .5rem;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: .75rem;
+  border-radius: 16px;
+}
+.game-2026-portal-main > .cover-missing .game-2026-cover-overlay {
+  position: static;
+  background: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.game-2026-portal-main > .cover-missing .game-2026-cover-missing {
+  color: #b8cec4;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
 .game-2026-cover-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 260px;
+  min-height: 0;
   border-radius: 24px;
   overflow: hidden;
   background: #091512;
@@ -2810,23 +2847,22 @@ body.nav-open {
   }
 }
 
-@media (max-width: 980px) {
-  .game-2026-portal-main {
-    grid-template-columns: 1fr;
-  }
-
-  .game-2026-cover-wrap {
-    min-height: 220px;
-    border-radius: 20px;
-  }
-}
-
 @media (max-width: 760px) {
+  .game-2026-portal-main,
+  .game-2026-portal-main:has(> .cover-missing) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "copy";
+  }
+  .game-2026-portal-main:has(> .game-2026-cover-credit) {
+    grid-template-areas: "media" "credit" "copy";
+    grid-template-rows: auto;
+  }
   .game-2026-cover-wrap {
-    min-height: 190px;
+    min-height: 0;
     border-radius: 18px;
   }
 }
+
 
 @media (max-width: 640px) {
   .game-2026-portal-card {
@@ -2868,6 +2904,11 @@ body.nav-open {
 
 .games-page img {
   height: auto;
+}
+.games-page .game-2026-cover {
+  position: absolute;
+  inset: 0;
+  height: 100%;
 }
 
 
