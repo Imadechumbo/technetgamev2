@@ -176,15 +176,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function mediaImage(game) {
-    const apiCover = await resolveApiCover(game);
-    if (apiCover?.image) return apiCover;
-
     const localRealCover = getLocalRealCover(game.title);
     if (localRealCover) {
       return { image: localRealCover, source: 'local-real' };
     }
 
-    return null;
+    if (window.RUNTIME_CONFIG?.GAME_COVERS_API_AVAILABLE !== true) return null;
+    const apiCover = await resolveApiCover(game);
+    return apiCover?.image ? apiCover : null;
   }
 
   function skeletonCard(game) {

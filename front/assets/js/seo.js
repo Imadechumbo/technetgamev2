@@ -127,18 +127,10 @@
     }
   };
 
-  function pathnameToFile() {
-    const p = window.location.pathname.replace(/^\/+/, '');
-    if (!p || p.endsWith('/')) return 'index.html';
-    return p;
-  }
-
-  function absoluteUrl(pathOrUrl = '') {
-    try {
-      return new URL(pathOrUrl, SITE_URL).toString();
-    } catch {
-      return SITE_URL;
-    }
+  function pathnameToFile(canonical) {
+    const p = new URL(canonical, SITE_URL).pathname.replace(/^\/+|\/+$/g, '');
+    if (!p) return 'index.html';
+    return p.endsWith('.html') ? p : `${p}.html`;
   }
 
   function getMetaDescription() {
@@ -146,26 +138,12 @@
     return el?.content?.trim() || '';
   }
 
-  function upsertMeta(attr, key, value) {
-    if (!value) return;
-    let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-    if (!el) {
-      el = document.createElement('meta');
-      el.setAttribute(attr, key);
-      document.head.appendChild(el);
-    }
+  function fillMeta(attr, key, value) {
+    if (!value || document.head.querySelector(`meta[${attr}="${key}"]`)) return;
+    const el = document.createElement('meta');
+    el.setAttribute(attr, key);
     el.setAttribute('content', value);
-  }
-
-  function upsertLink(rel, href) {
-    if (!href) return;
-    let el = document.head.querySelector(`link[rel="${rel}"]`);
-    if (!el) {
-      el = document.createElement('link');
-      el.setAttribute('rel', rel);
-      document.head.appendChild(el);
-    }
-    el.setAttribute('href', href);
+    document.head.appendChild(el);
   }
 
   function setJsonLd(id, obj) {
@@ -183,39 +161,40 @@
     return String(value).replace(/\s+/g, ' ').trim();
   }
 
-  function inferSection(file) {
-    return (PAGE_DEFAULTS[file] || PAGE_DEFAULTS['index.html']).section;
-  }
+  function applySeo() {
+    // The page's own static metadata is the canonical publishing record.
+    // A feed snapshot describes items shown on a page, not the page itself.
+    const canonical = document.head.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    const robots = document.head.querySelector('meta[name="robots"]')?.getAttribute('content') || '';
+    if (!canonical || /\bnoindex\b/i.test(robots)) return;
+    const file = pathnameToFile(canonical);
+    const defaults = PAGE_DEFAULTS[file] || {};
+    const title = cleanText(document.title || defaults.title || '');
+    const description = cleanText(getMetaDescription() || defaults.description || '');
+    const image = document.head.querySelector('meta[property="og:image"]')?.getAttribute('content') || DEFAULT_IMAGE;
 
-  function applySeo(payload = {}) {
-    const file = pathnameToFile();
-    const defaults = PAGE_DEFAULTS[file] || PAGE_DEFAULTS['index.html'];
-    const canonical = file === 'index.html' ? `${SITE_URL}/` : `${SITE_URL}/${file}`;
-    const title = cleanText(payload.title || defaults.title || document.title);
-    const description = cleanText(payload.description || getMetaDescription() || defaults.description);
-    const image = absoluteUrl(payload.image || DEFAULT_IMAGE);
-    const section = payload.section || defaults.section || inferSection(file);
+    if (!document.title) document.title = title;
 
-    document.title = title;
+    fillMeta('name', 'description', description);
+    fillMeta('name', 'robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
+    fillMeta('name', 'google-adsense-account', ADSENSE_ID);
+    fillMeta('property', 'og:type', file === 'index.html' ? 'website' : 'article');
+    fillMeta('property', 'og:site_name', 'TechNetGame');
+    fillMeta('property', 'og:locale', 'pt_BR');
+    fillMeta('property', 'og:title', title);
+    fillMeta('property', 'og:description', description);
+    fillMeta('property', 'og:url', canonical);
+    fillMeta('property', 'og:image', image);
+    fillMeta('property', 'og:image:alt', title);
+    fillMeta('name', 'twitter:card', 'summary_large_image');
+    fillMeta('name', 'twitter:title', title);
+    fillMeta('name', 'twitter:description', description);
+    fillMeta('name', 'twitter:image', image);
+    fillMeta('name', 'twitter:image:alt', title);
+    fillMeta('name', 'twitter:site', '@technetgame');
 
-    upsertMeta('name', 'description', description);
-    upsertMeta('name', 'robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
-    upsertMeta('name', 'google-adsense-account', ADSENSE_ID);
-    upsertMeta('property', 'og:type', payload.ogType || (file === 'index.html' ? 'website' : 'article'));
-    upsertMeta('property', 'og:site_name', 'TechNetGame');
-    upsertMeta('property', 'og:locale', 'pt_BR');
-    upsertMeta('property', 'og:title', title);
-    upsertMeta('property', 'og:description', description);
-    upsertMeta('property', 'og:url', canonical);
-    upsertMeta('property', 'og:image', image);
-    upsertMeta('property', 'og:image:alt', cleanText(payload.imageAlt || title));
-    upsertMeta('name', 'twitter:card', 'summary_large_image');
-    upsertMeta('name', 'twitter:title', title);
-    upsertMeta('name', 'twitter:description', description);
-    upsertMeta('name', 'twitter:image', image);
-    upsertMeta('name', 'twitter:image:alt', cleanText(payload.imageAlt || title));
-    upsertMeta('name', 'twitter:site', '@technetgame');
-    upsertLink('canonical', canonical);
+    // Existing publisher-authored JSON-LD is not duplicated or rewritten.
+    if (document.head.querySelector('script[type="application/ld+json"]')) return;
 
     const org = {
       "@context": "https://schema.org",
@@ -243,30 +222,9 @@
     };
     setJsonLd('seo-website', website);
 
-    const pageSchema = payload.article ? {
-      "@context": "https://schema.org",
-      "@type": "NewsArticle",
-      "headline": title,
-      "description": description,
-      "datePublished": payload.publishedAt || new Date().toISOString(),
-      "dateModified": payload.modifiedAt || payload.publishedAt || new Date().toISOString(),
-      "image": [image],
-      "mainEntityOfPage": canonical,
-      "inLanguage": "pt-BR",
-      "articleSection": section,
-      "author": {
-        "@type": "Organization",
-        "name": payload.source || "TechNetGame"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "TechNetGame",
-        "logo": {
-          "@type": "ImageObject",
-          "url": `${SITE_URL}/assets/img/og-cover.png`
-        }
-      }
-    } : {
+    // Only known static collection pages receive a deterministic schema fallback.
+    if (!defaults.section) return;
+    const pageSchema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": title,
@@ -278,55 +236,10 @@
         "name": "TechNetGame",
         "url": SITE_URL
       },
-      "about": section
+      "about": defaults.section
     };
     setJsonLd('seo-page', pageSchema);
   }
 
-  async function applyHomeHeroSeo() {
-    if (pathnameToFile() !== 'index.html') {
-      applySeo();
-      return;
-    }
-
-    applySeo();
-
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
-      const res = await fetch(window.tngApiUrl('/api/news/latest?limit=1'), { signal: controller.signal, headers: { Accept: 'application/json' } });
-      clearTimeout(timeout);
-      if (!res.ok) return;
-      const payload = await res.json();
-      const hero = payload?.hero || (Array.isArray(payload?.items) ? payload.items[0] : null) || (Array.isArray(payload?.latest) ? payload.latest[0] : null);
-      if (!hero) return;
-
-      const heroTitle = cleanText(hero.title || '');
-      const source = cleanText(hero.source || 'TechNetGame');
-      const summary = cleanText(hero.summary || hero.description || '');
-      const title = heroTitle ? `${heroTitle} | TechNetGame` : document.title;
-      const desc = summary || getMetaDescription();
-      applySeo({
-        title,
-        description: desc,
-        image: hero.image || hero.imageFallback || DEFAULT_IMAGE,
-        imageAlt: heroTitle || title,
-        article: true,
-        publishedAt: hero.publishedAt,
-        modifiedAt: payload.generatedAt || hero.publishedAt,
-        section: hero.category || 'home',
-        source,
-        ogType: 'article'
-      });
-    } catch (err) {
-      // Mantém SEO estático em caso de falha.
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', async () => {
-    try {
-      await (window.__TNG_CONFIG_READY__ || Promise.resolve());
-    } catch {}
-    applyHomeHeroSeo();
-  });
+  document.addEventListener('DOMContentLoaded', applySeo);
 })();

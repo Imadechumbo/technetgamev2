@@ -22,6 +22,7 @@ window.TechNetGameFeeds = {
     globalUsedItems: new Set(),
     homePayloadPromise: null,
     monthPayloadPromise: null,
+    requestTimeoutMs: 5000,
 
     getApiCandidates() {
         const cfg = window.RUNTIME_CONFIG || {};
@@ -62,10 +63,13 @@ window.TechNetGameFeeds = {
         let lastError = null;
 
         for (const finalUrl of candidates) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
             try {
                 console.log('API CALL:', finalUrl);
 
                 const response = await fetch(finalUrl, {
+                    signal: controller.signal,
                     headers: {
                         Accept: 'application/json'
                     }
@@ -79,6 +83,8 @@ window.TechNetGameFeeds = {
             } catch (error) {
                 lastError = error;
                 console.warn('TechNetGame API fallback:', finalUrl, error);
+            } finally {
+                clearTimeout(timeout);
             }
         }
 
@@ -133,14 +139,15 @@ window.TechNetGameFeeds = {
                 security: securityItems,
                 ai: aiItems
             },
-            generatedAt:
-                latestPayload?.generatedAt ||
-                techPayload?.generatedAt ||
-                gamesPayload?.generatedAt ||
-                hardwarePayload?.generatedAt ||
-                securityPayload?.generatedAt ||
-                aiPayload?.generatedAt ||
-                new Date().toISOString()
+            generatedAt: null,
+            generatedAtBySection: {
+                '/api/news/latest': this.validTimestamp(latestPayload?.generatedAt),
+                '/api/news/category/technology': this.validTimestamp(techPayload?.generatedAt),
+                '/api/news/category/games': this.validTimestamp(gamesPayload?.generatedAt),
+                '/api/news/category/hardware': this.validTimestamp(hardwarePayload?.generatedAt),
+                '/api/news/category/security': this.validTimestamp(securityPayload?.generatedAt),
+                '/api/news/category/ai': this.validTimestamp(aiPayload?.generatedAt)
+            }
         };
     },
 
@@ -157,7 +164,7 @@ window.TechNetGameFeeds = {
                         security: Array.isArray(payload?.security) ? payload.security : [],
                         ai: Array.isArray(payload?.ai) ? payload.ai : []
                     },
-                    generatedAt: payload?.generatedAt || new Date().toISOString(),
+                    generatedAt: this.validTimestamp(payload?.generatedAt),
                     highlights: Array.isArray(payload?.highlights) ? payload.highlights : []
                 }))
                 .catch(async (error) => {
@@ -175,14 +182,14 @@ window.TechNetGameFeeds = {
 
     async getMonthPayload() {
         if (!this.monthPayloadPromise) {
-            this.monthPayloadPromise = this.fetchJson('/api/news/latest?limit=24')
+            this.monthPayloadPromise = this.fetchJson('/api/news/month?limit=24')
                 .then((payload) => {
                     const items = this.normalizeApiItems(payload, 'Mês');
                     return {
                         hero: items[0] || null,
                         items,
                         latest: items,
-                        generatedAt: payload?.generatedAt || new Date().toISOString()
+                        generatedAt: this.validTimestamp(payload?.generatedAt)
                     };
                 })
                 .catch((error) => {
@@ -340,9 +347,32 @@ window.TechNetGameFeeds = {
         }));
     },
 
+    validTimestamp(value) {
+        return typeof value === 'string' && value.trim() && Number.isFinite(Date.parse(value))
+            ? value : null;
+    },
+
+    isHistorical(item) {
+        return item?.sourceSlug === 'technetgame' && item?.categoryLabel === 'Acervo editorial';
+    },
+
+    formatUpdateStatus(value, items = []) {
+        const historical = items.length > 0 && items.every(item => this.isHistorical(item));
+        const date = this.formatDate(value);
+        if (historical) return `Acervo histórico · Snapshot: ${date}`;
+        return date === 'Data não informada' ? 'Data de atualização não informada' : `Atualizado em ${date}`;
+    },
+
     formatDate(value) {
-        const parsed = new Date(value);
-        if (Number.isNaN(parsed.getTime())) return 'Agora';
+        const timestamp = this.validTimestamp(value);
+        if (!timestamp) return 'Data não informada';
+        const parsed = new Date(timestamp);
+        // A verified date without time is a calendar day, not UTC midnight.
+        if (/^\d{4}-\d{2}-\d{2}$/.test(timestamp)) {
+            if (parsed.toISOString().slice(0, 10) !== timestamp) return 'Data não informada';
+            const [year, month, day] = timestamp.split('-');
+            return `${day}/${month}/${year}`;
+        }
         return parsed.toLocaleString('pt-BR', {
             day: '2-digit',
             month: '2-digit',
@@ -492,6 +522,16 @@ window.TechNetGameFeeds = {
         container.classList.remove('feed-block-collapsing');
     },
 
+    showFeedStatus(target, status, message) {
+        target.innerHTML = '';
+        if (status) {
+            this.showContainer(target);
+            status.textContent = message;
+        } else {
+            this.hideEmptyContainer(target);
+        }
+    },
+
     renderNewsGrid(target, items = [], limit = 12) {
         if (!target) return false;
         const localUsedItems = new Set();
@@ -517,7 +557,7 @@ window.TechNetGameFeeds = {
           ${this.buildImgTag(item, 'featured-smart-image')}
         </a>
         <div class="featured-smart-body">
-          <span class="featured-smart-badge">${item.priority === 'hero' ? 'Destaque principal' : (item.source || 'Destaque')}</span>
+          <span class="featured-smart-badge">${this.isHistorical(item) ? 'Acervo histórico' : item.priority === 'hero' ? 'Destaque principal' : (item.source || 'Destaque')}</span>
           <h3><a href="${item.url}" target="_blank" rel="noopener">${item.title}</a></h3>
           <p>${item.summary || 'Leia a matéria completa na fonte.'}</p>
           <div class="featured-smart-meta">
@@ -555,7 +595,10 @@ window.TechNetGameFeeds = {
         try {
             const payload = await this.getMonthPayload();
             const hero = payload?.hero ? this.normalizeApiItems({ items: [payload.hero] }, 'Mês')[0] : null;
-            if (!hero) throw new Error('month-hero-missing');
+            if (!hero) {
+                container.innerHTML = '<div class="featured-smart-status">Sem publicações verificadas nos últimos 30 dias.</div>';
+                return;
+            }
 
             this.renderFeaturedSmart(container, {
                 ...hero,
@@ -608,20 +651,30 @@ window.TechNetGameFeeds = {
                 const limit = parseInt(grid.dataset.limit || '12', 10);
                 const status = grid.parentElement?.querySelector('[data-grid-status]');
                 let items = this.resolveHomeItemsFromPayload(payload, api);
+                const section = api.split('?')[0];
+                const alreadyFetched = Object.prototype.hasOwnProperty.call(payload.generatedAtBySection || {}, section);
+                let generatedAt = alreadyFetched ? payload.generatedAtBySection[section] : payload.generatedAt;
 
-                if (!items.length) {
+                if (!items.length && !alreadyFetched) {
                     try {
                         const fallbackPayload = await this.fetchJson(api);
                         items = this.normalizeApiItems(fallbackPayload, grid.dataset.label || 'Fonte aberta');
+                        generatedAt = this.validTimestamp(fallbackPayload?.generatedAt);
+                        if (!items.length && fallbackPayload?.meta?.status === 'no_verified_data') {
+                            this.showFeedStatus(grid, status, 'Sem conteúdo verificado para esta seção.');
+                            continue;
+                        }
                     } catch (fallbackError) {
+                        this.showFeedStatus(grid, status, 'Feed temporariamente indisponível.');
                         console.error('TechNetGame home fallback:', fallbackError);
+                        continue;
                     }
                 }
 
                 const hasItems = this.renderNewsGrid(grid, items, limit);
                 if (status) {
                     status.textContent = hasItems
-                        ? `Atualizado em ${this.formatDate(payload.generatedAt || new Date().toISOString())}`
+                        ? this.formatUpdateStatus(generatedAt, items)
                         : '';
                 }
             }
@@ -647,16 +700,22 @@ window.TechNetGameFeeds = {
         try {
             const payload = await this.fetchJson(api);
             const items = this.normalizeApiItems(payload, source);
+            if (api.split('?')[0] === '/api/news/month' && Array.isArray(payload?.items) && !payload.items.length) {
+                this.showFeedStatus(target, status, 'Sem publicações verificadas nos últimos 30 dias.');
+                return;
+            }
+            if (!items.length && payload?.meta?.status === 'no_verified_data') {
+                this.showFeedStatus(target, status, 'Sem conteúdo verificado para esta seção.');
+                return;
+            }
             const hasItems = this.renderNewsGrid(target, items, limit);
             if (status) {
                 status.textContent = hasItems
-                    ? `Atualizado em ${this.formatDate(payload.generatedAt || new Date().toISOString())}`
+                    ? this.formatUpdateStatus(payload?.generatedAt, items)
                     : '';
             }
         } catch (error) {
-            target.innerHTML = '';
-            this.hideEmptyContainer(target);
-            if (status) status.textContent = '';
+            this.showFeedStatus(target, status, 'Feed temporariamente indisponível.');
             document.dispatchEvent(new CustomEvent('technet:feed-grid-error', { detail: { api, label: source, error: String(error?.message || error || 'erro') } }));
             console.error('TechNetGame grid:', error);
         }
@@ -677,16 +736,18 @@ window.TechNetGameFeeds = {
         try {
             const payload = await this.fetchJson(apiUrl);
             const items = this.normalizeApiItems(payload, sourceName);
+            if (!items.length && payload?.meta?.status === 'no_verified_data') {
+                this.showFeedStatus(grid, status, 'Sem conteúdo verificado para esta seção.');
+                return;
+            }
             const hasItems = this.renderNewsGrid(grid, items, limit);
             if (status) {
                 status.textContent = hasItems
-                    ? `Atualizado em ${this.formatDate(payload.generatedAt || new Date().toISOString())}`
+                    ? this.formatUpdateStatus(payload?.generatedAt, items)
                     : '';
             }
         } catch (error) {
-            grid.innerHTML = '';
-            this.hideEmptyContainer(grid);
-            if (status) status.textContent = '';
+            this.showFeedStatus(grid, status, 'Feed temporariamente indisponível.');
             console.error('TechNetGame bloco:', error);
         }
     },

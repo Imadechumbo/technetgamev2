@@ -460,4 +460,19 @@
     <priority>0.8</priority>
   </url>
 
+
+  <!-- TechNetGame Indie: novos URLs canônicos, sem remoção do acervo histórico. -->
+  <url>
+    <loc>https://www.technetgame.com.br/indies</loc>
+  </url>
+  <url>
+    <loc>https://www.technetgame.com.br/indie-wardrome-technocracy</loc>
+  </url>
+  <url>
+    <loc>https://www.technetgame.com.br/indie-crime-life</loc>
+  </url>
+  <url>
+    <loc>https://www.technetgame.com.br/indie-last-derby</loc>
+  </url>
+
 </urlset>
