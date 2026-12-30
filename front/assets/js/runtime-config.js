@@ -1,5 +1,6 @@
 window.RUNTIME_CONFIG = {
   GAME_COVERS_API_AVAILABLE: true,
+  HARDWARE_MEDIA_API_AVAILABLE: true,
   API_BASE_URL: "https://api.technetgame.com.br",
   API_URL: "https://api.technetgame.com.br",
   API_BASE: "https://api.technetgame.com.br",

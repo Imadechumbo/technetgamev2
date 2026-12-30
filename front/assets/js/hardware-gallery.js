@@ -37,20 +37,34 @@
     };
   }
 
+  // Exact public file bindings, deliberately not a general image search.
+  const WIKIMEDIA_SUBJECTS = {
+    'samsung 990 pro': {
+      author: 'PantheraLeo1359531',
+      originalSha1: 'dc6b4ccc4f45ec3550478149b9f4164519ff47de',
+      label: 'Foto do Samsung 990 PRO 4TB (redimensionada)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Samsung_MZ-V9P4T0_(Samsung_990_PRO_4TB)_20250226_002.png',
+      image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Samsung_MZ-V9P4T0_%28Samsung_990_PRO_4TB%29_20250226_002.png/960px-Samsung_MZ-V9P4T0_%28Samsung_990_PRO_4TB%29_20250226_002.png'
+    },
+    'wd black sn850x': {
+      author: '4300streetcar',
+      originalSha1: '433597ba1950524d7e813d7eeedd88e3be92c34c',
+      label: 'Foto do Western Digital SN850X 8TB (redimensionada)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg',
+      image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg/960px-Western_Digital_SN850X_NVME_solid_state_drive_8TB_front_side.jpg'
+    }
+  };
+
   function verifiedProviderImage(data, query) {
-    // Dormant until a provider explicitly returns proof bound to the requested subject.
-    // Existing arbitrary URL/stock responses do not satisfy this contract.
-    if (data?.ok !== true || data?.subjectVerified !== true ||
-        normalizeText(data.subject) !== normalizeText(query) ||
-        typeof data.source !== 'string' || !data.source.trim() ||
-        typeof data.sourceUrl !== 'string' || typeof data.image !== 'string') return null;
-    try {
-      for (const raw of [data.sourceUrl, data.image]) {
-        const url = new URL(raw);
-        if (url.protocol !== 'https:' || url.username || url.password) return null;
-      }
-    } catch { return null; }
-    return { image: data.image, alt: query, label: 'Imagem verificada — fonte: ' + data.source };
+    const key = normalizeText(query);
+    if (!Object.hasOwn(WIKIMEDIA_SUBJECTS, key)) return null;
+    const expected = WIKIMEDIA_SUBJECTS[key];
+    if (data?.ok !== true || data.subject !== key || data.status !== 'MATCH_CACHED' ||
+        data.source !== 'wikimedia' || data.license !== 'CC BY 4.0' ||
+        data.licenseUrl !== 'https://creativecommons.org/licenses/by/4.0' ||
+        !Object.entries(expected).every(([k, v]) => data[k] === v)) return null;
+    return { image: expected.image, alt: expected.label, label: expected.label,
+      credit: { author: expected.author, sourceUrl: expected.sourceUrl, licenseUrl: data.licenseUrl } };
   }
 
   function imageNode(media, query, className = '') {
@@ -65,6 +79,7 @@
     img.alt = media.alt;
     img.loading = 'lazy';
     img.decoding = 'async';
+    if (media.credit) img.referrerPolicy = 'no-referrer';
     img.src = media.image;
     img.addEventListener('error', () => {
       const note = document.createElement('p');
@@ -81,6 +96,18 @@
     label.className = 'hardware-gallery-description';
     label.style.display = 'block';
     label.textContent = media.label;
+    if (media.credit) {
+      const link = (url, text) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.textContent = text;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+      };
+      label.append(' · ', link(media.credit.sourceUrl, media.credit.author + ' / Wikimedia Commons'),
+        ' · ', link(media.credit.licenseUrl, 'CC BY 4.0'));
+    }
     return label;
   }
 
@@ -118,7 +145,8 @@
     caption.textContent = item.title;
     const label = mediaLabel(image);
     if (label) {
-      caption.appendChild(label);
+      if (image.credit && item.link) article.appendChild(label);
+      else caption.appendChild(label);
       img.addEventListener('error', () => label.remove(), { once: true });
     }
 
@@ -131,7 +159,7 @@
 
     wrapper.appendChild(img);
     wrapper.appendChild(caption);
-    article.appendChild(wrapper);
+    article.insertBefore(wrapper, article.firstChild);
     return article;
   }
 
@@ -183,7 +211,8 @@
     const localImage = resolveLocalImage(query);
     if (localImage) return localImage;
 
-    if (window.RUNTIME_CONFIG?.HARDWARE_MEDIA_API_AVAILABLE !== true) return null;
+    if (window.RUNTIME_CONFIG?.HARDWARE_MEDIA_API_AVAILABLE !== true || endpointType !== 'hardware' ||
+        !Object.hasOwn(WIKIMEDIA_SUBJECTS, normalizeText(query))) return null;
 
     const cleanQuery = encodeURIComponent(String(query || '').trim());
     const path = endpointType === 'game'
@@ -231,6 +260,7 @@
         return;
       }
       img.alt = image.alt;
+      if (image.credit) img.referrerPolicy = 'no-referrer';
       img.src = image.image;
       const label = mediaLabel(image);
       if (label) img.insertAdjacentElement('afterend', label);
