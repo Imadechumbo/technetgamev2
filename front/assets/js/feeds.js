@@ -1,24 +1,4 @@
 window.TechNetGameFeeds = {
-    fallbackPool: [
-        'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1603481546238-487240415921?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1560253023-3ec5d502959f?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1510511459019-5dda7724fd87?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80'
-    ],
-
-    globalUsedImages: new Set(),
     globalUsedItems: new Set(),
     homePayloadPromise: null,
     monthPayloadPromise: null,
@@ -252,8 +232,12 @@ window.TechNetGameFeeds = {
     },
 
     isValidImage(url = '') {
-        if (!url) return false;
-        const lower = String(url).toLowerCase();
+        if (!url || typeof url !== 'string') return false;
+        try {
+            const parsed = new URL(url, window.location.origin);
+            if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return false;
+        } catch { return false; }
+        const lower = url.toLowerCase();
         const badPatterns = [
             'avatar',
             'default',
@@ -338,8 +322,7 @@ window.TechNetGameFeeds = {
             category: item.category || 'geral',
             categoryLabel: item.categoryLabel || item.category || 'Geral',
             publishedAt: item.publishedAt || item.date || item.pubDate || '',
-            image: this.isValidImage(item.image) ? item.image : (this.isValidImage(item.imageFallback) ? item.imageFallback : ''),
-            imageFallback: this.isValidImage(item.imageFallback) ? item.imageFallback : '',
+            image: this.isValidImage(item.image) ? item.image : '',
             priority: item.priority || 'latest',
             relevanceScore: item.relevanceScore || 0,
             sourceQualityScore: item.sourceQualityScore || 0,
@@ -393,53 +376,14 @@ window.TechNetGameFeeds = {
             .replace(/^-+|-+$/g, '');
     },
 
-    normalizeImageFingerprint(url = '') {
-        if (!url) return '';
-        try {
-            const parsed = new URL(String(url), window.location.origin);
-            const normalizedPath = parsed.pathname
-                .replace(/\\/g, '/')
-                .replace(/[-_]?\d{2,4}x\d{2,4}(?=\.[a-z0-9]+$)/gi, '')
-                .replace(/[-_](thumb|thumbnail|small|medium|large|preview|og|social)(?=\.[a-z0-9]+$)/gi, '');
-            const filename = normalizedPath.split('/').filter(Boolean).pop() || normalizedPath;
-            return `${parsed.hostname}/${filename}`.toLowerCase();
-        } catch {
-            return String(url).split('?')[0].toLowerCase();
-        }
-    },
-
     buildTitleFingerprint(item) {
         return `${item.sourceSlug || item.category || 'geral'}-${this.normalizeTitle(item.title).slice(0, 90)}`;
     },
 
-    getFallbackForGrid(seed = '') {
-        const chars = Array.from(String(seed));
-        const start = Math.abs(chars.reduce((acc, char) => acc + char.charCodeAt(0), 0)) % this.fallbackPool.length;
-
-        for (let i = 0; i < this.fallbackPool.length; i += 1) {
-            const candidate = this.fallbackPool[(start + i) % this.fallbackPool.length];
-            const fingerprint = this.normalizeImageFingerprint(candidate);
-            if (!this.globalUsedImages.has(fingerprint)) {
-                this.globalUsedImages.add(fingerprint);
-                return candidate;
-            }
-        }
-
-        return this.fallbackPool[start];
-    },
-
     pickUniqueImageForGrid(item) {
-        const candidates = [item.image, item.imageFallback].filter(Boolean);
-
-        for (const candidate of candidates) {
-            const fingerprint = this.normalizeImageFingerprint(candidate);
-            if (!fingerprint) continue;
-            if (this.globalUsedImages.has(fingerprint)) continue;
-            this.globalUsedImages.add(fingerprint);
-            return candidate;
-        }
-
-        return this.getFallbackForGrid(item.title || item.id || 'fallback');
+        // A null image is an explicit absence; a repeated editorial image is not a reason
+        // to substitute unrelated stock. Retain the source item's exact verified image only.
+        return this.isValidImage(item.image) ? item.image : '';
     },
 
     decorateItems(items = [], localUsedItems = new Set()) {
@@ -466,18 +410,43 @@ window.TechNetGameFeeds = {
     },
 
     buildImgTag(item, className = '') {
-        const fallback = item.imageFallback || this.getFallbackForGrid(item.title || item.id || 'fallback');
-        const safeAlt = String(item.title || 'Imagem da notícia').replace(/"/g, '&quot;');
-        return `<img class="${className}" src="${item.image}" alt="${safeAlt}" loading="lazy" onerror="if(this.dataset.fallbackApplied==='1'){this.remove();return;}this.dataset.fallbackApplied='1';this.src='${fallback}'">`;
+        if (!this.isValidImage(item.image)) return '';
+        const escape = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeAlt = escape(item.title || 'Imagem editorial');
+        return `<img class="${className}" src="${escape(item.image)}" alt="${safeAlt}" loading="lazy" data-editorial-image>`;
+    },
+
+    imageMissingNote() {
+        return '<p class="feed-status">Imagem não verificada</p>';
+    },
+
+    handleImageFailure(image) {
+        const card = image.closest('.news-card-unified, .featured-smart-card');
+        const link = image.closest('.news-card-media-unified, .featured-smart-media');
+        const body = card?.querySelector('.news-card-body-unified, .featured-smart-body');
+        if (!link || !body) return;
+        link.remove();
+        const note = document.createElement('p');
+        note.className = 'feed-status';
+        note.textContent = 'Imagem não verificada';
+        body.prepend(note);
+        if (card.classList.contains('featured-smart-card')) card.style.gridTemplateColumns = 'minmax(0, 1fr)';
+    },
+
+    bindImageFailures(container) {
+        container.querySelectorAll('img[data-editorial-image]').forEach(image => {
+            image.addEventListener('error', () => this.handleImageFailure(image), { once: true });
+            if (image.complete && image.naturalWidth === 0) this.handleImageFailure(image);
+        });
     },
 
     renderNewsCard(item) {
+        const media = this.buildImgTag(item);
         return `
       <article class="news-card-unified">
-        <a class="news-card-media-unified" href="${item.url}" target="_blank" rel="noopener">
-          ${this.buildImgTag(item)}
-        </a>
+        ${media ? `<a class="news-card-media-unified" href="${item.url}" target="_blank" rel="noopener">${media}</a>` : ''}
         <div class="news-card-body-unified">
+          ${media ? '' : this.imageMissingNote()}
           <div class="news-card-chip-row">
             <span class="news-card-chip">${item.source || 'Fonte aberta'}</span>
             <span class="news-card-chip">${item.priority === 'hero' ? 'Destaque' : item.priority === 'highlight' ? 'Em alta' : item.categoryLabel || item.category || 'Geral'}</span>
@@ -544,6 +513,7 @@ window.TechNetGameFeeds = {
         }
 
         target.innerHTML = decorated.map((item) => this.renderNewsCard(item)).join('');
+        this.bindImageFailures(target);
         this.showContainer(target);
         document.dispatchEvent(new CustomEvent('technet:feed-grid-rendered', { detail: { api: target.dataset.api || '', label: target.dataset.label || '', count: decorated.length, items: decorated } }));
         return true;
@@ -551,12 +521,12 @@ window.TechNetGameFeeds = {
 
     renderFeaturedSmart(container, item) {
         if (!container || !item) return;
+        const media = this.buildImgTag(item, 'featured-smart-image');
         container.innerHTML = `
-      <article class="featured-smart-card">
-        <a class="featured-smart-media" href="${item.url}" target="_blank" rel="noopener">
-          ${this.buildImgTag(item, 'featured-smart-image')}
-        </a>
+      <article class="featured-smart-card"${media ? '' : ' style="grid-template-columns:minmax(0, 1fr)"'}>
+        ${media ? `<a class="featured-smart-media" href="${item.url}" target="_blank" rel="noopener">${media}</a>` : ''}
         <div class="featured-smart-body">
+          ${media ? '' : this.imageMissingNote()}
           <span class="featured-smart-badge">${this.isHistorical(item) ? 'Acervo histórico' : item.priority === 'hero' ? 'Destaque principal' : (item.source || 'Destaque')}</span>
           <h3><a href="${item.url}" target="_blank" rel="noopener">${item.title}</a></h3>
           <p>${item.summary || 'Leia a matéria completa na fonte.'}</p>
@@ -567,6 +537,7 @@ window.TechNetGameFeeds = {
         </div>
       </article>
     `;
+        this.bindImageFailures(container);
     },
 
     async hydrateFeaturedSmart() {
@@ -758,7 +729,6 @@ window.TechNetGameFeeds = {
     },
 
     async init() {
-        this.globalUsedImages.clear();
         this.globalUsedItems.clear();
 
         await this.hydrateFeaturedSmart();

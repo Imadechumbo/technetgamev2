@@ -6,119 +6,82 @@
     return base + normalized;
   }
 
+  // Reviewed exact query associations from the existing TechNetGame image library.
+  // Generic photos are explicitly illustrative; no substring matching against model/SKU.
   const LOCAL_IMAGE_RULES = [
-    {
-      match: ['lets piu', 'battle royale realidade aumentada'],
-      image: 'assets/img/article-lets-piu.jpg'
-    },
-    {
-      match: ['rtx pro 6000', 'nvidia rtx pro 6000', 'blackwell workstation', 'rtx pro 6000 blackwell'],
-      image: 'assets/img/article-rtx-pro-6000.jpg'
-    },
-    {
-      match: ['steam deck', 'valve handheld', 'steam deck oled'],
-      image: 'assets/img/article-steam-deck.jpg'
-    },
-    {
-      match: ['windows 11 linux gaming', 'windows linux gaming performance'],
-      image: 'assets/img/article-windows-linux-gaming.jpg'
-    },
-    {
-      match: ['ryzen vs intel', 'amd ryzen intel cpu'],
-      image: 'assets/img/article-ryzen-vs-intel.jpg'
-    },
-    {
-      match: ['pc para ia local', 'ai workstation gpu machine learning'],
-      image: 'assets/img/article-pc-ia-local.webp'
-    },
-    {
-      match: ['busca semantica', 'semantic search embeddings'],
-      image: 'assets/img/article-busca-semantica.png'
-    },
-    {
-      match: ['kv cache', 'google turboquant'],
-      image: 'assets/img/article-kv-cache.png'
-    },
-    {
-      match: ['rtx 5090'],
-      image: 'assets/img/hardware-rtx-5090.webp'
-    },
-    {
-      match: ['rx 9070 xt • rtx 5070 ti • rx 9070', 'rx 9070 xt', 'rtx 5070 ti vs rx 9070 xt', 'rtx 5070 ti', 'rx 9070'],
-      image: 'assets/img/hardware-rx-9070xt-rtx-5070ti-rx-9070.webp'
-    },
-    {
-      match: ['rtx 5060 ti • rx 9060 xt • arc b580', 'rtx 5060 ti', 'rx 9060 xt', 'arc b580', 'gpu para 1440p'],
-      image: 'assets/img/hardware-rtx-5060ti-rx-9060xt-arc-b580.jpg'
-    },
-    {
-      match: ['rx 9060 • arc b570 • rtx 5050', 'rx 9060', 'arc b570', 'rtx 5050'],
-      image: 'assets/img/hardware-rx-9060-arc-b570-rtx-5050.webp'
-    },
-    {
-      match: ['cpu para placas fortes', 'cpu para rtx 5070 ti', 'gaming cpu high performance', 'processador', 'cpu high end'],
-      image: 'assets/img/hardware-cpu-placas-fortes.jpg'
-    },
-    {
-      match: ['ssd nvme ps5', 'ssd ps5', 'nvme ps5', 'wd black sn850'],
-      image: 'assets/img/hardware-ssd-nvme-ps5.webp'
-    },
-    {
-      match: ['memoria e ssd', 'memória e ssd', 'ssd nvme gen4', 'ssd nvme'],
-      image: 'assets/img/hardware-memoria-ssd.jpg'
-    },
-    {
-      match: ['melhores memorias ram de 2026', 'melhores memórias ram de 2026', 'ddr5 memory kit gaming pc', 'ddr5 para jogos', 'memoria ram', 'memória ram', 'kingston fury', 'g.skill trident', 'corsair vengeance'],
-      image: 'assets/img/hardware-ram-2026.jpg'
-    },
-    {
-      match: ['notebook gamer', 'notebook gamer rtx 4070', 'notebook gamer high performance', 'gaming laptop'],
-      image: 'assets/img/hardware-notebook-gamer.jpg'
-    },
-    {
-      match: ['ryzen vs intel', 'ryzen intel cpu', 'amd ryzen intel core'],
-      image: 'assets/img/hardware-cpu-placas-fortes.jpg'
-    },
-    {
-      match: ['pc gamer custo', 'montar pc gamer', 'pc build setup'],
-      image: 'assets/img/hardware-rtx-5060ti-rx-9060xt-arc-b580.jpg'
-    },
-    {
-      match: ['ia local', 'ai workstation', 'pc para ia', 'ram ddr5 ia'],
-      image: 'assets/img/hardware-ram-2026.jpg'
-    },
-    {
-      match: ['990 pro', 'sn850x', 'nvme comparison', 'ssd comparison', '990 pro vs sn850x'],
-      image: 'assets/img/hardware-ssd-nvme-ps5.webp'
-    },
-    {
-      match: ['gta 6', 'gta vi', 'rockstar'],
-      image: 'assets/img/hardware-gpu-2026.png'
-    },
-    {
-      match: ['dlss vs fsr', 'dlss fsr', 'upscaling'],
-      image: 'assets/img/hardware-rtx-5090.webp'
-    },
-    {
-      match: ['overclocar ram', 'ddr5 xmp', 'ram ddr5 overclock'],
-      image: 'assets/img/hardware-ram-2026.jpg'
-    }
+    { match: ['NVIDIA RTX PRO 6000 Blackwell GPU workstation', 'nvidia rtx pro 6000'], image: 'article-rtx-pro-6000.jpg', alt: 'Embalagem e placa NVIDIA RTX PRO 6000 Blackwell', exact: true },
+    { match: ['nvidia blackwell workstation'], image: 'article-rtx-pro-6000.jpg', alt: 'Exemplo de placa NVIDIA RTX PRO 6000 Blackwell' },
+    { match: ['RTX 5090', 'RTX 5090 graphics card'], image: 'hardware-rtx-5090.webp', alt: 'Embalagem e placa ASUS ROG Astral GeForce RTX 5090', exact: true },
+    { match: ['AMD Ryzen Intel CPU processor motherboard', 'amd ryzen intel core'], image: 'article-ryzen-vs-intel.jpg', alt: 'Ilustração Intel e AMD; não é benchmark de desempenho' },
+    { match: ['Steam Deck OLED valve handheld gaming 2026', 'steam deck linux gaming'], image: 'article-steam-deck.jpg', alt: 'Portátil Steam Deck; versão específica não confirmada pela imagem' },
+    { match: ['CPU para RTX 5070 Ti', 'CPU para placas fortes', 'gaming cpu high performance'], image: 'hardware-cpu-placas-fortes.jpg', alt: 'Exemplo de PC gamer e embalagem Intel Core i9; não é prova de compatibilidade' },
+    { match: ['DDR5 memory kit gaming PC', 'DDR5 para jogos', 'ram ddr5 ia'], image: 'hardware-ram-2026.jpg', alt: 'Exemplo de módulos Kingston Fury Beast DDR5' },
+    { match: ['GPU para 1440p'], image: 'hardware-rtx-5060ti-rx-9060xt-arc-b580.jpg', alt: 'Embalagem GeForce RTX 5060; não é teste de desempenho em 1440p' },
+    { match: ['Memória e SSD', 'SSD NVMe Gen4'], image: 'hardware-memoria-ssd.jpg', alt: 'Ilustração de módulos de memória e SSD; geração não confirmada' },
+    { match: ['Notebook gamer', 'notebook gamer high performance'], image: 'hardware-notebook-gamer.jpg', alt: 'Exemplo de notebook gamer ASUS ROG Strix' },
+    { match: ['ssd nvme ps5', 'ssd ps5 compatible'], image: 'hardware-ssd-nvme-ps5.webp', alt: 'Exemplo de SSD WD_BLACK SN850P para PS5, não SN850X' }
   ];
 
   function normalizeText(value) {
-    return String(value || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
   function resolveLocalImage(query) {
     const normalized = normalizeText(query);
-    const rule = LOCAL_IMAGE_RULES.find((entry) =>
-      entry.match.some((term) => normalized.includes(normalizeText(term)))
-    );
-    return rule ? rule.image : '';
+    const rule = LOCAL_IMAGE_RULES.find(entry => entry.match.some(term => normalized === normalizeText(term)));
+    if (!rule) return null;
+    return {
+      image: 'assets/img/' + rule.image,
+      alt: rule.alt,
+      label: rule.exact ? 'Imagem do acervo — produto identificado' : 'Imagem ilustrativa'
+    };
+  }
+
+  function verifiedProviderImage(data, query) {
+    // Dormant until a provider explicitly returns proof bound to the requested subject.
+    // Existing arbitrary URL/stock responses do not satisfy this contract.
+    if (data?.ok !== true || data?.subjectVerified !== true ||
+        normalizeText(data.subject) !== normalizeText(query) ||
+        typeof data.source !== 'string' || !data.source.trim() ||
+        typeof data.sourceUrl !== 'string' || typeof data.image !== 'string') return null;
+    try {
+      for (const raw of [data.sourceUrl, data.image]) {
+        const url = new URL(raw);
+        if (url.protocol !== 'https:' || url.username || url.password) return null;
+      }
+    } catch { return null; }
+    return { image: data.image, alt: query, label: 'Imagem verificada — fonte: ' + data.source };
+  }
+
+  function imageNode(media, query, className = '') {
+    if (!media) {
+      const note = document.createElement('p');
+      note.className = 'hardware-gallery-caption';
+      note.textContent = 'Imagem não verificada';
+      return note;
+    }
+    const img = document.createElement('img');
+    if (className) img.className = className;
+    img.alt = media.alt;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = media.image;
+    img.addEventListener('error', () => {
+      const note = document.createElement('p');
+      note.className = 'hardware-gallery-caption';
+      note.textContent = 'Imagem não verificada';
+      img.replaceWith(note);
+    }, { once: true });
+    return img;
+  }
+
+  function mediaLabel(media) {
+    if (!media) return null;
+    const label = document.createElement('small');
+    label.className = 'hardware-gallery-description';
+    label.style.display = 'block';
+    label.textContent = media.label;
+    return label;
   }
 
   function parseItems(raw) {
@@ -148,16 +111,16 @@
       wrapper.rel = 'noopener';
     }
 
-    const img = document.createElement('img');
-    img.className = 'hardware-gallery-image';
-    img.alt = item.title;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.src = image;
+    const img = imageNode(image, item.title, 'hardware-gallery-image');
 
     const caption = document.createElement('div');
     caption.className = 'hardware-gallery-caption';
     caption.textContent = item.title;
+    const label = mediaLabel(image);
+    if (label) {
+      caption.appendChild(label);
+      img.addEventListener('error', () => label.remove(), { once: true });
+    }
 
     if (item.description) {
       const desc = document.createElement('p');
@@ -183,12 +146,10 @@
       media.rel = 'noopener';
     }
 
-    const img = document.createElement('img');
-    img.alt = item.title;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.src = image;
+    const img = imageNode(image, item.title);
     media.appendChild(img);
+    const label = mediaLabel(image);
+    if (label) img.addEventListener('error', () => label.remove(), { once: true });
 
     const copy = document.createElement('div');
     copy.className = 'hardware-story-copy';
@@ -196,6 +157,7 @@
     const title = document.createElement('h3');
     title.textContent = item.title;
     copy.appendChild(title);
+    if (label) copy.appendChild(label);
 
     if (item.description) {
       const desc = document.createElement('p');
@@ -218,31 +180,25 @@
   }
 
   async function fetchImage(query, endpointType) {
-    // 1. Regra local tem prioridade absoluta (zero latência)
     const localImage = resolveLocalImage(query);
     if (localImage) return localImage;
 
-    // 2. Chamar a API com o query limpo
-    const cleanQuery = encodeURIComponent(String(query || 'hardware gamer').trim());
+    if (window.RUNTIME_CONFIG?.HARDWARE_MEDIA_API_AVAILABLE !== true) return null;
+
+    const cleanQuery = encodeURIComponent(String(query || '').trim());
     const path = endpointType === 'game'
       ? '/api/media/game-image?title=' + cleanQuery
       : '/api/media/hardware-image?q=' + cleanQuery;
-
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const res = await fetch(apiUrl(path), {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-        mode: 'cors'
+        method: 'GET', headers: { 'Accept': 'application/json' }, mode: 'cors', signal: controller.signal
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const img = data && (data.image || data.url || data.photo);
-      if (img && typeof img === 'string' && img.startsWith('http')) return img;
-    } catch (err) {
-      console.warn('[hardware-gallery] fetchImage falhou para query:', query, '→', err.message);
-    }
-
-    return 'assets/img/fallback-game-cover.svg';
+      if (!res.ok) return null;
+      return verifiedProviderImage(await res.json(), query);
+    } catch { return null; }
+    finally { clearTimeout(timeout); }
   }
 
   async function hydrateGallery(section) {
@@ -270,10 +226,18 @@
       const query = img.getAttribute('data-hardware-query');
       if (!query) return;
       const image = await fetchImage(query, 'hardware');
-      if (image && image !== img.src) {
-        img.src = '';
-        img.src = image;
+      if (!image) {
+        img.replaceWith(imageNode(null, query));
+        return;
       }
+      img.alt = image.alt;
+      img.src = image.image;
+      const label = mediaLabel(image);
+      if (label) img.insertAdjacentElement('afterend', label);
+      img.addEventListener('error', () => {
+        if (label) label.remove();
+        img.replaceWith(imageNode(null, query));
+      }, { once: true });
     }));
   }
 

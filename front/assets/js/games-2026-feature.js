@@ -154,21 +154,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
   }
 
+  function rawgCreditUrl(value) {
+    try {
+      const u = new URL(value);
+      return u.origin === 'https://rawg.io' && !u.username && !u.password && /^\/games\/[a-z0-9-]+$/.test(u.pathname) && !u.search && !u.hash ? u.href : '';
+    } catch (_) { return ''; }
+  }
+
+  let coverInventoryPromise;
   async function resolveApiCover(game) {
     try {
-      const response = await fetch(apiUrl(`/api/games/cover?q=${encodeURIComponent(game.title)}`));
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      coverInventoryPromise ||= fetch(apiUrl('/api/games/covers')).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
+      const inventory = await coverInventoryPromise;
+      const data = Array.isArray(inventory?.items) ? inventory.items.find(x=>x.selected?.title===game.title) : null;
+      const press=data?.selected;
+      if(press?.source==='publisher-press' && press.title==='Ace Combat 8: Wings of Theve' && press.titleMatch===true && press.image==="/assets/img/ace-combat-8-wings-of-theve.webp" && press.url==="https://en.bandainamcoent.eu/ace-combat/ace-combat-8-wings-of-theve/press" && press.assetSha256==="bc1516363551d4d571c22fb285c9e72f8c99f1d5a8d9f7c47af32763b2b8a98c" && press.sourceSha256==="8a2eed80a01e9976211eca49d19d1ee0561e02e9b205fa784cab3580d87a6055" && press.credit==="ACE COMBAT 8: WINGS OF THEVE™ & © Bandai Namco Entertainment Inc. | Material de divulgação: Bandai Namco Entertainment Europe") return {image:press.image,source:press.source,sourceUrl:press.url,credit:press.credit};
 
-      const data = await response.json();
 
       if (!isValidApiCoverPayload(data)) {
         return null;
       }
 
-      return {
-        image: apiCoverImage(data),
-        source: String(apiCoverSource(data)).toLowerCase()
-      };
+      const source = String(apiCoverSource(data)).toLowerCase();
+      const sourceUrl = source === 'rawg' ? rawgCreditUrl(data.selected?.url) : '';
+      if (source === 'rawg' && !sourceUrl) return null;
+      return { image: apiCoverImage(data), source, sourceUrl };
     } catch (error) {
       console.warn('[games-2026] Failed to load API cover for', game.title, error?.message || error);
       return null;
@@ -289,6 +299,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <span class="game-2026-media-badge">Abrir detalhes ↗</span>
       </a>
+      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"RAWG")}</a></small>` : ''}
     `;
   }
 
