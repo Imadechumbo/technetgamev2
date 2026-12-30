@@ -2522,28 +2522,18 @@ body.nav-open {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.game-2026-portal-main:has(> .cover-missing) {
-  grid-template-columns: minmax(0, 22%) minmax(0, 1fr);
+/* A missing reviewed image is not a public warning or a substitute card. */
+.game-2026-portal-main:not(:has(> .game-2026-cover-wrap)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy";
 }
-.game-2026-portal-main > .cover-missing {
-  display: grid;
-  align-content: center;
-  gap: .5rem;
-  min-height: 0;
-  aspect-ratio: auto;
-  padding: .75rem;
-  border-radius: 16px;
+.game-2026-inline-rank {
+  color: #35dba2;
+  font-size: .85em;
+  margin-right: .35rem;
 }
-.game-2026-portal-main > .cover-missing .game-2026-cover-overlay {
-  position: static;
-  background: none;
-  padding: 0;
-  flex-wrap: wrap;
-}
-.game-2026-portal-main > .cover-missing .game-2026-cover-missing {
-  color: #b8cec4;
-  font-size: .85rem;
-  overflow-wrap: anywhere;
+.game-2026-portal-main:has(> .game-2026-cover-wrap) .game-2026-inline-rank {
+  display: none;
 }
 .game-2026-cover-wrap {
   position: relative;
@@ -2848,11 +2838,11 @@ body.nav-open {
 }
 
 @media (max-width: 760px) {
-  .game-2026-portal-main,
-  .game-2026-portal-main:has(> .cover-missing) {
+  .game-2026-portal-main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "media" "copy";
   }
+  .game-2026-portal-main:not(:has(> .game-2026-cover-wrap)) { grid-template-areas: "copy"; }
   .game-2026-portal-main:has(> .game-2026-cover-credit) {
     grid-template-areas: "media" "credit" "copy";
     grid-template-rows: auto;

@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { rank: 13, title: 'Saros', release: '30 de abril de 2026', platforms: 'PS5', summary: 'A Housemarque aposta novamente em ação intensa, visual premium e uma pegada arcade moderna que pode repetir o impacto de Returnal.', query: 'Saros trailer Housemarque', official: 'https://www.playstation.com/' },
         { rank: 14, title: '007: First Light', release: '2026', platforms: 'PS5, Xbox Series X/S e PC', summary: 'A IO Interactive tem a chance de entregar um Bond jogável com stealth elegante, liberdade de abordagem e assinatura cinematográfica real.', query: '007 First Light trailer IO Interactive', official: 'https://ioi.dk/' },
         { rank: 15, title: 'Diablo IV: Senhor do Ódio', release: '2026', platforms: 'PS5, Xbox Series X/S e PC', summary: 'A expansão centrada em Mephisto reforça o endgame, adiciona nova região e mantém Diablo IV vivo na conversa entre temporadas e conteúdo de longo prazo.', query: 'Diablo IV Lord of Hatred trailer', official: 'https://diablo4.blizzard.com/' },
-        { rank: 16, title: 'Duskbloods', release: '2026', platforms: 'Switch 2', summary: 'A FromSoftware volta ao gótico com vampirismo, magia de sangue e conflito entre clãs, misturando densidade narrativa e combate visceral.', query: 'Duskbloods trailer FromSoftware', official: 'https://www.fromsoftware.jp/' },
+        { rank: 16, title: 'Duskbloods', release: '18 de março de 2027', platforms: 'Switch 2', summary: 'A FromSoftware confirmou um multiplayer online PvPvE para até oito jogadores, no qual os Bloodsworn disputam o First Blood.', query: 'Duskbloods trailer FromSoftware', official: 'https://www.fromsoftware.jp/ww/pressrelease/20261211_theduskbloods_releasedate.html' },
         { rank: 17, title: 'Pokémon Pokopia', release: '2026', platforms: 'Switch 2', summary: 'A promessa é levar a ideia de mundo aberto da franquia para outro patamar, com mais exploração, ecossistemas vivos e salto técnico perceptível.', query: 'Pokemon Pokopia trailer', official: 'https://www.pokemon.com/' },
         { rank: 18, title: 'Assetto Corsa EVO', release: '2026', platforms: 'PC, PS5 e Xbox Series X/S', summary: 'Simulação pura, motor renovado e clima dinâmico colocam EVO como um dos projetos mais relevantes para quem acompanha corrida e eSports.', query: 'Assetto Corsa EVO trailer', official: 'https://assettocorsa.gg/' },
         { rank: 19, title: 'Forza Horizon 6', release: '2026', platforms: 'Xbox Series X/S e PC', summary: 'A Playground pode renovar a fórmula de mundo aberto da série com novo mapa, eventos mais narrativos e outro salto de espetáculo visual.', query: 'Forza Horizon 6 trailer', official: 'https://forza.net/' },
@@ -146,6 +146,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     "assetSha256": "9a68a80b9438637bf6e6cea46935935f309964cff78fe5246afc10d04f62a63b",
     "sourceSha256": "63bc47e9ab1a71deba3c03fa894e0aa7143c28b33e08734ee0b5e792c204115e",
     "credit": "© Koei Tecmo Games / Team NINJA — divulgação"
+  },
+  "Duskbloods": {
+    "image": "/assets/img/the-duskbloods-press.jpg",
+    "url": "https://www.fromsoftware.jp/ww/pressrelease/20261211_theduskbloods_releasedate.html",
+    "assetSha256": "c8b2d8cb8efbba0294095f48ac8a04794afcb635748d9def0f4c856babdf89dd",
+    "sourceSha256": "c8b2d8cb8efbba0294095f48ac8a04794afcb635748d9def0f4c856babdf89dd",
+    "credit": "©2026 FromSoftware, Inc. All rights reserved. | Divulgação FromSoftware"
   }
 });
   let coverInventoryPromise;
@@ -245,19 +252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const link = detailsUrl(game, context);
     const cover = await mediaImage(game);
 
-    if (!cover?.image) {
-      return `
-        <div class="game-2026-media-link game-2026-cover-wrap cover-missing" aria-label="Imagem autêntica com uso editorial pendente para ${escapeHtml(game.title)}">
-          <div class="game-2026-cover-missing">
-            <span>Imagem real: direitos em validação</span>
-          </div>
-          <div class="game-2026-cover-overlay">
-            <span class="game-2026-rank">#${game.rank}</span>
-            <span class="game-2026-tag">Especial 2026</span>
-          </div>
-        </div>
-      `;
-    }
+    if (!cover?.image) return ''; // No public rights notice or substitute artwork.
 
     return `
       <a class="game-2026-media-link game-2026-cover-wrap" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir mais detalhes sobre ${escapeHtml(game.title)}">
@@ -282,19 +277,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `
       <article class="game-2026-portal-card" id="game-${escapeHtml(game.rank || '0')}">
         <div class="game-2026-portal-main">
-          <div class="game-2026-media-link game-2026-cover-wrap cover-missing">
-            <div class="game-2026-cover-missing">
-              <span>Imagem real: direitos em validação</span>
-            </div>
-            <div class="game-2026-cover-overlay">
-              <span class="game-2026-rank">#${escapeHtml(game.rank || '0')}</span>
-              <span class="game-2026-tag">Especial 2026</span>
-            </div>
-          </div>
           <div class="game-2026-portal-copy">
             <div class="game-2026-heading-row">
               <div>
-                <h4>${title}</h4>
+                <h4><span class="game-2026-inline-rank">#${escapeHtml(game.rank || '0')}</span> ${title}</h4>
                 <p class="game-2026-summary">${summary}</p>
               </div>
             </div>
@@ -324,7 +310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="game-2026-portal-copy">
               <div class="game-2026-heading-row">
                 <div>
-                  <h4>${escapeHtml(game.title)}</h4>
+                  <h4><span class="game-2026-inline-rank">#${game.rank}</span> ${escapeHtml(game.title)}</h4>
                   <p class="game-2026-summary">${escapeHtml(game.summary)}</p>
                 </div>
               </div>
