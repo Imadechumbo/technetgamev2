@@ -13,11 +13,14 @@
   <meta property="og:title" content="LLMs Locais em 2026: Quantização, Modelos e Hardware Necessário | TechNetGame">
   <meta property="og:description" content="Guia completo sobre como rodar IAs localmente em 2026: os melhores modelos por potência, como a quantização reduz o consumo de memória e qual hardware você precisa para cada nível.">
   <meta property="og:url" content="https://www.technetgame.com.br/llms-locais-quantizacao-hardware-2026.html">
-  <meta property="og:image" content="https://www.technetgame.com.br/assets/img/hardware-gpu-2026.png">
+  <meta property="og:image" content="https://www.technetgame.com.br/assets/img/editorial-llm-quantizacao.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Esquema de quantização: pesos de maior precisão passam a uma representação com menos bits; cache, buffers e contexto também consomem memória.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="LLMs Locais em 2026: Quantização, Modelos e Hardware Necessário | TechNetGame">
   <meta name="twitter:description" content="Guia completo sobre como rodar IAs localmente em 2026: os melhores modelos por potência, como a quantização reduz o consumo de memória e qual hardware você precisa para cada nível.">
-  <meta name="twitter:image" content="https://www.technetgame.com.br/assets/img/hardware-gpu-2026.png">
+  <meta name="twitter:image" content="https://www.technetgame.com.br/assets/img/editorial-llm-quantizacao.webp">
   <meta name="google-adsense-account" content="ca-pub-4297152752982122">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +37,7 @@
     "author": {"@type": "Person", "name": "Redação TechNetGame"},
     "publisher": {"@type": "Organization", "name": "TechNetGame", "logo": {"@type": "ImageObject", "url": "https://www.technetgame.com.br/assets/img/og-cover.png"}},
     "mainEntityOfPage": "https://www.technetgame.com.br/llms-locais-quantizacao-hardware-2026.html",
-    "image": "https://www.technetgame.com.br/assets/img/hardware-gpu-2026.png"
+    "image": "https://www.technetgame.com.br/assets/img/editorial-llm-quantizacao.webp"
   }</script>
   <link rel="stylesheet" href="/assets/css/indies.css?v=20261230-r3-mobile-nav">
 </head>
@@ -159,11 +162,13 @@
 
       <div class="guide-gallery">
         <article class="spotlight-preview-card">
-          <img src="assets/img/hardware-gpu-2026.png" alt="GPU moderna para rodar LLMs localmente" loading="lazy">
+          <img src="assets/img/editorial-gpu-ram-vram.webp" alt="CPU e RAM do sistema comunicam-se com GPU dedicada e VRAM; em GPUs integradas a memória pode ser compartilhada." loading="lazy" style="aspect-ratio:1200/630!important;object-fit:contain!important" width="1200" height="630">
+          <p class="image-credit"><small>Diagrama editorial original: TechNetGame. Referências conceituais: <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html" rel="noopener noreferrer">NVIDIA: modelo de programação CUDA</a> · <a href="https://learn.microsoft.com/windows/win32/direct3d12/memory-management-strategies" rel="noopener noreferrer">Microsoft Direct3D 12: estratégias de gerenciamento de memória</a>.</small></p>
           <div class="spotlight-preview-body"><span class="spotlight-chip">IA Local</span><h3>Do PC fraco ao workstation: existe modelo pra cada setup</h3><p>A escolha certa entre modelo e quantização é o que separa uma experiência fluida de um PC travado.</p></div>
         </article>
         <article class="spotlight-preview-card">
-          <img src="assets/img/hardware-ram-2026.jpg" alt="Módulos de RAM DDR5 para IA local" loading="lazy">
+          <img src="assets/img/editorial-llm-quantizacao.webp" alt="Esquema de quantização: pesos de maior precisão passam a uma representação com menos bits; cache, buffers e contexto também consomem memória." loading="lazy" style="aspect-ratio:1200/630!important;object-fit:contain!important" width="1200" height="630">
+          <p class="image-credit"><small>Diagrama editorial original: TechNetGame. Referências conceituais: <a href="https://huggingface.co/docs/transformers/quantization/overview" rel="noopener noreferrer">Hugging Face: visão geral da quantização</a>.</small></p>
           <div class="spotlight-preview-body"><span class="spotlight-chip">Quantização</span><h3>Menos bits, mesma inteligência</h3><p>Técnicas modernas permitem comprimir modelos de 14 GB para 4 GB sem perda perceptível de qualidade.</p></div>
         </article>
       </div>
