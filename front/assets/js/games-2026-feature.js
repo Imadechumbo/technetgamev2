@@ -156,20 +156,53 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
   let coverInventoryPromise;
+  const localCoverPath = x => typeof x === 'string' && /^\/assets\/img\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)$/.test(x);
+  const hex256 = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
+  const safeSource = x => { try { const u = new URL(x); return typeof x === 'string' && x.length <= 1800 && x.startsWith('https://') && !/[<>\u0000-\u0020]/.test(x) && u.protocol === 'https:' && !u.username && !u.password && !u.port && !u.hash; } catch (_) { return false; } };
+  const registrySourceTypes = new Set(['own-git','publisher-press','official-platform','wikimedia','public-authority','authorized-third-party']);
+  const authenticKinds = new Set(['photo','gameplay','press-art','wallpaper','screenshot']);
+  function reportingContext(row) {
+    if (row.license !== 'publisher-press-editorial-free-reporting-only') return true;
+    const expected={route:'/games',access:'free',purpose:'editorial-reporting',sponsored:false,compensatedContent:false,affiliatePromotion:false,advertisingUse:false};
+    return ['/games','/games.html'].includes(window.location?.pathname)&&row.source==='publisher-press'&&row.rightsEvidenceUrl==='https://prtimes.com/main/html/kiyaku'&&row.termsSha256==='497ebefcc362de7380e57bd1d2aa54e0e0e8fd19f4c0fb8fafb0f68ed59e0035'&&row.licenseUrl===null&&row.usageContext&&Object.keys(row.usageContext).length===Object.keys(expected).length&&Object.entries(expected).every(([k,v])=>row.usageContext[k]===v)&&(row.title!=='Pokémon Pokopia'||row.requiredCaption==='画面は開発中のものです。 / Imagem de uma versão em desenvolvimento.');
+  }
+  function verifiedRegistry(row, now) {
+    return row?.associationVerified === true && row.accepted === true && row.titleMatch === true &&
+      registrySourceTypes.has(row.source) && authenticKinds.has(row.coverKind) && reportingContext(row) && (row.requiredCaption===undefined||(typeof row.requiredCaption==='string'&&row.requiredCaption.length<=300&&!/[\u0000-\u001f]/.test(row.requiredCaption))) &&
+      localCoverPath(row.image) && hex256(row.assetSha256) && hex256(row.sourceSha256) && hex256(row.evidenceSha256) &&
+      safeSource(row.url) && safeSource(row.sourceAssetUrl) && safeSource(row.rightsEvidenceUrl) &&
+      typeof row.credit === 'string' && row.credit.length > 0 && row.credit.length <= 300 && !/[\u0000-\u001f]/.test(row.credit) &&
+      Number.isSafeInteger(row.verifiedAt) && row.verifiedAt <= now && now - row.verifiedAt <= 7 * 86400000 &&
+      Number.isSafeInteger(row.rightsExpiresAt) && row.rightsExpiresAt > now;
+  }
+  const priorCover = approved => approved ? {image:approved.image,source:'publisher-press',sourceUrl:approved.url,credit:approved.credit,priorOnly:true} : null;
+  async function loadCoverInventory() {
+    // An authoritative refusal/absence or malformed successful response is not a transport outage.
+    let response;
+    try { response = await fetch(apiUrl('/api/games/covers'), {cache:'no-store', ...(typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? {signal:AbortSignal.timeout(8000)} : {})}); }
+    catch (_) { return {transportUnavailable:true}; }
+    if (!response.ok) return {transportUnavailable:response.status >= 500 || response.status === 408 || response.status === 429};
+    try { const inv = await response.json(); return inv?.ok === true && Array.isArray(inv.items) && inv.items.length <= 26 ? {items:inv.items} : {items:[]}; }
+    catch (_) { return {items:[]}; }
+  }
   async function mediaImage(game) {
     const approved = Object.hasOwn(APPROVED_PRESS, game.title) ? APPROVED_PRESS[game.title] : null;
-    if (!approved) return null; // No authentic, editorially eligible candidate approved yet.
-    if (window.RUNTIME_CONFIG?.GAME_COVERS_API_AVAILABLE === true) {
-      try {
-        coverInventoryPromise ||= fetch(apiUrl('/api/games/covers')).then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); });
-        const inv = await coverInventoryPromise;
-        const row = Array.isArray(inv?.items) ? inv.items.find(x => x.selected?.title === game.title)?.selected : null;
-        if (row?.source === 'publisher-press' && row.titleMatch === true && Object.entries(approved).every(([k,v]) => row[k] === v)) {
-          return {image: row.image, source: row.source, sourceUrl: row.url, credit: row.credit};
-        }
-      } catch (_) { /* The same verified local asset remains available. */ }
-    }
-    return {image:approved.image,source:'publisher-press',sourceUrl:approved.url,credit:approved.credit};
+    if (window.RUNTIME_CONFIG?.GAME_COVERS_API_AVAILABLE !== true) return priorCover(approved);
+    coverInventoryPromise ||= loadCoverInventory();
+    const result = await coverInventoryPromise;
+    if (result.transportUnavailable) return priorCover(approved);
+    const items = result.items || [];
+    const matches = items.filter(x => x?.selected?.title === game.title);
+    if (matches.length !== 1 || matches[0].ok !== true) return null;
+    const row = matches[0].selected;
+    // Never show a reused path or hash even if one of the duplicate rows is malformed.
+    if (items.some(x => x !== matches[0] && x?.selected && (x.selected.image === row.image || x.selected.assetSha256 === row.assetSha256))) return null;
+    const valid = row.associationVerified === true
+      ? verifiedRegistry(row, Date.now())
+      : (row.associationVerified === undefined || row.associationVerified === false) && !!approved &&
+        row.source === 'publisher-press' && row.accepted === true && row.titleMatch === true && Object.entries(approved).every(([k,v]) => row[k] === v);
+    if (!valid) return null;
+    return {image:row.image,source:row.source,sourceUrl:row.url,credit:row.credit,requiredCaption:row.requiredCaption};
   }
 
   function skeletonCard(game) {
@@ -263,7 +296,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <span class="game-2026-media-badge">Abrir detalhes ↗</span>
       </a>
-      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"Material de divulgação")}</a></small>` : ''}
+      ${cover.sourceUrl ? `<small class="game-2026-cover-credit">Imagem: <a href="${escapeHtml(cover.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cover.credit||"Material de divulgação")}</a>${cover.requiredCaption ? ' · '+escapeHtml(cover.requiredCaption) : ''}</small>` : ''}
     `;
   }
 
