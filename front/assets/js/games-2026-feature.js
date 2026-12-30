@@ -161,6 +161,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (_) { return ''; }
   }
 
+  const APPROVED_PRESS = Object.freeze({
+  "Ace Combat 8: Wings of Theve": {
+    "image": "/assets/img/ace-combat-8-wings-of-theve.webp",
+    "url": "https://en.bandainamcoent.eu/ace-combat/ace-combat-8-wings-of-theve/press",
+    "assetSha256": "bc1516363551d4d571c22fb285c9e72f8c99f1d5a8d9f7c47af32763b2b8a98c",
+    "sourceSha256": "8a2eed80a01e9976211eca49d19d1ee0561e02e9b205fa784cab3580d87a6055",
+    "credit": "ACE COMBAT 8: WINGS OF THEVE™ & © Bandai Namco Entertainment Inc. | Material de divulgação: Bandai Namco Entertainment Europe"
+  },
+  "Ontos": {
+    "image": "/assets/img/ontos.webp",
+    "url": "https://www.cosmocover.com/fr/newsroom/frictional-games-x-kepler-interactive-le-thriller-sci-fi-ontos-annonce-aux-game-awards-2025/",
+    "assetSha256": "13d3a8f047b72a6d2c99eaca64f3c5ddcc943d298aaded163ea144c514cdfc19",
+    "sourceSha256": "770e98ea1748efd3a80ef3fa87b110186f6483cca39d7fa215871bfcb48c5683",
+    "credit": "ONTOS | Divulgação: Frictional Games / Kepler Interactive, via Cosmocover"
+  },
+  "John Carpenter’s Toxic Commando": {
+    "image": "/assets/img/john-carpenters-toxic-commando.webp",
+    "url": "https://www.focus-entmt.com/en/presskits",
+    "assetSha256": "3cb84e166ca6893acde09f2bfdd65726f366574a3b17ad9f27492a1cb3503590",
+    "sourceSha256": "6484100db863b84513d9a17d12d082e104ab944ae188bbd10a717e067918ab6f",
+    "credit": "©2026 John Carpenter’s Toxic Commando | Divulgação: Saber Interactive / Focus Entertainment"
+  },
+  "Halo: Campanha Evoluída": {
+    "image": "/assets/img/halo-campaign-evolved.webp",
+    "url": "https://www.halowaypoint.com/pt-br/news/early-access-begins",
+    "assetSha256": "faa67e8c50405c481f03c040632111f18fe8dbd6600a54ca40148ab03cc9059a",
+    "sourceSha256": "bf59ff92822c14e4e8b072b4c6a495156a96a73fc1c5c5857400c25ac9697f8c",
+    "credit": "Halo: Campaign Evolved | Divulgação: Halo Studios / Xbox Game Studios (Microsoft)"
+  }
+});
   let coverInventoryPromise;
   async function resolveApiCover(game) {
     try {
@@ -168,7 +198,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const inventory = await coverInventoryPromise;
       const data = Array.isArray(inventory?.items) ? inventory.items.find(x=>x.selected?.title===game.title) : null;
       const press=data?.selected;
-      if(press?.source==='publisher-press' && press.title==='Ace Combat 8: Wings of Theve' && press.titleMatch===true && press.image==="/assets/img/ace-combat-8-wings-of-theve.webp" && press.url==="https://en.bandainamcoent.eu/ace-combat/ace-combat-8-wings-of-theve/press" && press.assetSha256==="bc1516363551d4d571c22fb285c9e72f8c99f1d5a8d9f7c47af32763b2b8a98c" && press.sourceSha256==="8a2eed80a01e9976211eca49d19d1ee0561e02e9b205fa784cab3580d87a6055" && press.credit==="ACE COMBAT 8: WINGS OF THEVE™ & © Bandai Namco Entertainment Inc. | Material de divulgação: Bandai Namco Entertainment Europe") return {image:press.image,source:press.source,sourceUrl:press.url,credit:press.credit};
+      const expectedPress=Object.hasOwn(APPROVED_PRESS,game.title)?APPROVED_PRESS[game.title]:null;
+      if(press?.source==='publisher-press' && press.title===game.title && press.titleMatch===true && expectedPress && Object.entries(expectedPress).every(([k,v])=>press[k]===v)) return {image:press.image,source:press.source,sourceUrl:press.url,credit:press.credit};
 
 
       if (!isValidApiCoverPayload(data)) {
